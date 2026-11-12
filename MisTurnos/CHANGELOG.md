@@ -1,5 +1,19 @@
 # CHANGELOG — MisTurnos
 
+## v2.1.7 - 2026-11-11 - sw v15
+- feat: Bottom Navigation Bar móvil (`#bottomNav` en `index.html:764`, `css/styles.css:1037`):
+  - Barra de navegación inferior nativa para celulares (< 768px) con accesos a Inicio, Turnos, Pacientes y Perfil.
+  - Botón flotante central `+ Turno` con gradiente elevado para crear citas rápidamente con el pulgar.
+  - Sincronización automática de estado activo mediante `App.navigate` y compatibilidad con modo oscuro y safe areas (iOS).
+- sec: `firestore.rules` restricción estricta de lectura/escritura en colecciones `patients` y `appointments` (solo el profesional dueño o admin pueden leer; se elimina `allow read: if request.auth != null;` que exponía datos médicos entre profesionales).
+- sec: `errors`, `activityLog` y `systemChecks` ahora solo son legibles por Admin.
+- feat: `css/styles.css` mejoras responsivas móviles para PWA:
+  - Botonera ergonómica en tarjetas de turnos (`.appointment-item`) con área táctil cómoda (mínimo 38x38px) y separación visual limpia.
+  - Modales adaptativos estilo Bottom-Sheet (`#appModal`) en pantallas `< 576px` para interacción fluida con el pulgar.
+  - Tarjetas de estadísticas y botones rápidos optimizados para pantallas angostas.
+  - Prevención de zoom forzado en iOS Safari estableciendo `font-size: 16px` en inputs y selects en móviles.
+- chore: bump a `APP_VERSION 2.1.7`, `sw.js` `misturnos-v15` y `styles.css?v=4`.
+
 ## v2.1.6 - 2026-10-01 - sw v14
 - feat: tour guiado con spotlight `js/tour.js` (12 pasos, resalta elemento real + tarjeta) reemplaza al onboarding de 4 slides `js/app.js:662`.
 - feat: auto-al-registrarse (`App.checkOnboarding` → `Tour.start()`) + ítem "Ver Tutorial" en menú usuario (`index.html:94`, i18n `nav.tutorial`).

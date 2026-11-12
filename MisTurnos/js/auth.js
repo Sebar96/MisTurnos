@@ -64,6 +64,8 @@ const Auth = {
         document.getElementById('page-login').classList.add('d-none');
         document.getElementById('navbar').classList.remove('d-none');
         document.getElementById('appFooter').classList.remove('d-none');
+        const bottomNav = document.getElementById('bottomNav');
+        if (bottomNav) bottomNav.classList.remove('d-none');
         document.getElementById('navUserName').textContent = user.name || user.email || 'Usuario';
 
         const adminItem = document.getElementById('navAdminItem');
@@ -86,6 +88,8 @@ const Auth = {
         });
         document.getElementById('navbar').classList.add('d-none');
         document.getElementById('appFooter').classList.add('d-none');
+        const bottomNav = document.getElementById('bottomNav');
+        if (bottomNav) bottomNav.classList.add('d-none');
     },
 
     async login(event) {

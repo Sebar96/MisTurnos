@@ -1,0 +1,81 @@
+# HANDOVER — AppAgenda / MisTurnos
+
+## 1. Resumen y Arquitectura Real
+**MisTurnos** es una Progressive Web App (PWA) para profesionales de la salud y servicios que gestionan turnos, pacientes y recordatorios en la nube.
+
+> **Aclaración sobre el stack:**  
+> La aplicación **NO utiliza React, Redux ni Axios**.  
+> Está construida con una arquitectura liviana, de alto rendimiento y bajo overhead:
+> - **Frontend:** HTML5 semántico, Bootstrap 5.3.3 (CDN), JavaScript Vanilla (ES Modules / PWA).
+> - **Backend & Base de Datos:** Firebase v12 (Firebase Authentication + Cloud Firestore + Firebase Hosting).
+> - **Pasarela de Pagos:** Mercado Pago conectado mediante backend serverless en Vercel (`https://mis-turnos-api.vercel.app`).
+> - **Sincronización & Caché:** Service Worker nativo (`sw.js`) con auto-actualización y soporte offline.
+
+---
+
+## 2. Estructura de Archivos
+El repositorio Git principal (`origin: Sebar96/MisTurnos`) vive en la raíz `AppAgenda/`, pero el código productivo y activo reside en la subcarpeta **`MisTurnos/`**:
+
+```
+AppAgenda/
+├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.1.7)
+│   ├── index.html                       <- SPA principal (Dashboard, Pacientes, Turnos, Perfil)
+│   ├── admin.html                       <- Panel de control y métricas del administrador
+│   ├── landing.html                     <- Landing page comercial
+│   ├── sw.js                            <- Service Worker (versión de caché y offline)
+│   ├── manifest.json                    <- Manifiesto PWA para instalación en móvil
+│   ├── firestore.rules                  <- Reglas de seguridad de Firestore (RBAC estricto)
+│   ├── firebase.json / .firebaserc      <- Configuración de Firebase Hosting
+│   ├── RUNBOOK.md                       <- Guía operativa de deploy y resolución de incidentes
+│   ├── CHANGELOG.md                     <- Registro cronológico de cambios y versiones
+│   ├── PROJECT-INFO.md                  <- Ficha técnica y credenciales de soporte
+│   ├── css/
+│   │   ├── styles.css                   <- Estilos principales de la PWA
+│   │   └── landing.css                  <- Estilos de la landing
+│   └── js/
+│       ├── app.js                       <- Ciclo de vida, navegación y utilidades generales
+│       ├── auth.js                      <- Gestión de sesión con Firebase Auth
+│       ├── appointments.js              <- Lógica CRUD y filtros de turnos
+│       ├── patients.js                  <- Gestión de pacientes e historial médico
+│       ├── tour.js                      <- Tutorial guiado interactivo de bienvenida
+│       ├── billing.js                   <- Planes y suscripciones Mercado Pago
+│       ├── messages.js                  <- Plantillas y disparador de WhatsApp
+│       ├── monitor.js                   <- Registro de telemetría y errores
+│       ├── admin.js                     <- Métricas para el rol administrador
+│       └── i18n.js                      <- Traducción y textos (ES / EN)
+├── HANDOVER.md                          <- Este documento de traspaso y estado
+└── package.json                         <- Raíz del workspace
+```
+
+---
+
+## 3. Estado de Tareas y Registro de Cambios
+
+### Tareas Completadas Recientemente:
+- [x] **Despliegue a Producción (v2.1.7 - 2026-11-11):** Firebase Hosting y reglas estrictas de Firestore compiladas y activas en producción (`https://misturnos-23c46.web.app`).
+- [x] **Barra de Navegación Inferior Móvil (v2.1.7 - 2026-11-11):** Bottom Navigation Bar con botón central flotante `+ Turno` para ergonomía táctil en smartphones.
+- [x] **Diseño Responsivo Móvil (v2.1.7 - 2026-11-11):** Tarjetas de turnos ergonómicas, modales tipo bottom-sheet, corrección de zoom en iOS.
+- [x] **Seguridad Firestore (v2.1.7 - 2026-11-11):** Restricción estricta de lectura/escritura en `patients` y `appointments`.
+- [x] **Tour Interactivo (v2.1.6):** Onboarding con spotlight de 12 pasos para nuevos profesionales.
+- [x] **Anti-cuelgue en móvil (v2.1.5):** Timeout de 6s en obtención de pacientes para evitar skeletons infinitos con conexiones débiles.
+
+### Tareas Pendientes en Desarrollo:
+- [ ] **Notificaciones Push:**
+  - Integrar eventos `push` y `notificationclick` en `sw.js`.
+  - Configurar Firebase Cloud Messaging (FCM) / Web Push API con claves VAPID para recordatorios automáticos de turnos.
+- [ ] **Optimización de Sincronización Offline:**
+  - Encolar mutaciones (crear turno/paciente) en IndexedDB cuando se pierde la conexión y reenviar automáticamente al reconectar.
+
+---
+
+## 4. Cómo Levantar la Aplicación Localmente
+Para trabajar siempre con la versión correcta:
+1. Abrir la terminal y navegar a la carpeta de la app:
+   ```powershell
+   cd "c:\Users\sebal\OneDrive\Desktop\AppAgenda\MisTurnos"
+   ```
+2. Iniciar el servidor local:
+   ```powershell
+   npx serve -p 3000
+   ```
+3. Abrir en el navegador: [http://localhost:3000](http://localhost:3000) (verificar badge de versión en el pie de página).
