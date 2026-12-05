@@ -48,6 +48,7 @@ const App = {
         const versionEl = document.getElementById('appVersion');
         if (versionEl) versionEl.textContent = 'v' + this.APP_VERSION;
         this.registerServiceWorker();
+        this.initInstallPrompt();
         this.loadTheme();
         Auth.checkSession();
         this.setDefaultDates();
@@ -71,11 +72,102 @@ const App = {
         console.log('[App] MisTurnos listo.');
     },
 
-    APP_VERSION: '2.1.8',
+    APP_VERSION: '2.1.9',
+
+    _deferredInstallPrompt: null,
+
+    isStandaloneMode() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    },
+
+    isIosBrowser() {
+        return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+    },
+
+    initInstallPrompt() {
+        if (this.isStandaloneMode()) return;
+
+        const card = document.getElementById('pwaInstallCard');
+        const text = document.getElementById('pwaInstallText');
+        const btn = document.getElementById('pwaInstallBtn');
+        const navItem = document.getElementById('navInstallAppItem');
+        const dismissed = localStorage.getItem('pwa_install_dismissed') === '1';
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            this._deferredInstallPrompt = e;
+            if (navItem) navItem.classList.remove('d-none');
+            if (card && !dismissed) {
+                if (text) {
+                    text.setAttribute('data-i18n', 'install.androidHint');
+                    text.innerHTML = typeof I18n !== 'undefined' ? I18n.t('install.androidHint') : 'Agregá MisTurnos a tu pantalla de inicio en un toque.';
+                }
+                if (btn) btn.classList.remove('d-none');
+                card.classList.remove('d-none');
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            this._deferredInstallPrompt = null;
+            if (card) card.classList.add('d-none');
+            if (navItem) navItem.classList.add('d-none');
+            const msg = typeof I18n !== 'undefined' ? I18n.t('install.success') : 'MisTurnos instalada correctamente';
+            this.showToast(msg, 'success');
+        });
+
+        if (this.isIosBrowser()) {
+            if (navItem) navItem.classList.remove('d-none');
+            if (card && !dismissed) {
+                if (text) {
+                    text.setAttribute('data-i18n', 'install.iosHint');
+                    text.innerHTML = typeof I18n !== 'undefined' ? I18n.t('install.iosHint') : 'En Safari tocá <strong>Compartir</strong> y luego <strong>"Agregar a inicio"</strong>.';
+                }
+                if (btn) btn.classList.add('d-none');
+                card.classList.remove('d-none');
+            }
+        }
+    },
+
+    dismissInstallBanner() {
+        localStorage.setItem('pwa_install_dismissed', '1');
+        const card = document.getElementById('pwaInstallCard');
+        if (card) card.classList.add('d-none');
+    },
+
+    async promptInstall() {
+        if (this._deferredInstallPrompt) {
+            this._deferredInstallPrompt.prompt();
+            const choice = await this._deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+                const card = document.getElementById('pwaInstallCard');
+                const navItem = document.getElementById('navInstallAppItem');
+                if (card) card.classList.add('d-none');
+                if (navItem) navItem.classList.add('d-none');
+            }
+            this._deferredInstallPrompt = null;
+            return;
+        }
+
+        if (this.isIosBrowser()) {
+            const titleEl = document.getElementById('modalTitle');
+            const bodyEl = document.getElementById('modalBody');
+            const footerEl = document.getElementById('modalFooter');
+            if (titleEl && bodyEl && footerEl) {
+                titleEl.textContent = typeof I18n !== 'undefined' ? I18n.t('install.iosModalTitle') : 'Instalar en iPhone / iPad';
+                bodyEl.innerHTML = typeof I18n !== 'undefined' ? I18n.t('install.iosModalBody') : '<ol class="mb-0 ps-3"><li>Tocá <strong>Compartir</strong> en Safari.</li><li>Elegí <strong>"Agregar a inicio"</strong>.</li></ol>';
+                footerEl.innerHTML = '<button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button>';
+                new bootstrap.Modal(document.getElementById('appModal')).show();
+                return;
+            }
+        }
+
+        const hint = typeof I18n !== 'undefined' ? I18n.t('install.genericHint') : 'Abrí el menú del navegador y elegí "Instalar aplicación".';
+        this.showToast(hint, 'info');
+    },
 
     registerServiceWorker() {
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=2.1.8', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw.js?v=2.1.9', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[App] Service Worker registrado:', reg.scope);
 
                 // Detectar actualizaciones

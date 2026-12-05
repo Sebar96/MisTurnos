@@ -1,5 +1,13 @@
 # CHANGELOG — MisTurnos
 
+## v2.1.9 - 2026-12-05 - sw v17
+- feat: Asistente de instalación PWA (`index.html`, `js/app.js`, `js/i18n.js`):
+  - Captura de `beforeinstallprompt` para ofrecer instalación en 1 toque desde el login (`#pwaInstallCard`) y el menú de usuario (`#navInstallAppItem`) en Android/Chrome/Edge.
+  - Detección de Safari iOS (cuando no corre en modo `standalone`) con guía rápida de 2 pasos (`Compartir → Agregar a inicio`) y modal informativo desde el menú.
+  - Recuerda si el usuario cerró la tarjeta inicial (`localStorage: pwa_install_dismissed`) y se oculta automáticamente cuando la app ya está instalada.
+- fix: Corrección de textos en `landing.html` y `js/i18n.js` (`"planillas de Google"`, `"modificá"`, y eliminación de clave duplicada `'common.loading'`).
+- chore: bump a `APP_VERSION 2.1.9`, `sw.js` `misturnos-v17` y scripts `app.js?v=14` / `i18n.js?v=4`.
+
 ## v2.1.8 - 2026-11-12 - sw v16
 - feat: Sección "Preferencias de la Práctica" en Mi Perfil (`profile.js`, `index.html`):
   - Selector de término de cita (`turno`, `sesión`, `consulta`) para adaptar la app y los mensajes por profesional.

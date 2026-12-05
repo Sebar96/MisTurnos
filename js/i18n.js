@@ -24,6 +24,7 @@ const I18n = {
             'nav.import': 'Importar Datos',
             'nav.reportErrors': 'Reportar Errores',
             'nav.tutorial': 'Ver Tutorial',
+            'nav.installApp': 'Instalar App',
             'nav.logout': 'Cerrar Sesión',
 
             // Login
@@ -131,7 +132,7 @@ const I18n = {
             'hero.badge': 'Para profesionales que dan turnos',
             'hero.title1': 'Tu agenda,',
             'hero.title2': 'sin complicaciones.',
-            'hero.subtitle': 'Organizá pacientes, turnos y recordatorios en un solo lugar. Dejá de perder tiempo con libretas y planes de Google.',
+            'hero.subtitle': 'Organizá pacientes, turnos y recordatorios en un solo lugar. Dejá de perder tiempo con libretas y planillas de Google.',
             'hero.cta': 'Empezá gratis',
             'hero.how': '¿Cómo funciona?',
             'hero.trial': 'Prueba gratuita de 30 días. Sin tarjeta de crédito.',
@@ -148,7 +149,7 @@ const I18n = {
             'features.f1.title': 'Pacientes',
             'features.f1.desc': 'Ficha completa: datos de contacto, motivo de consulta, observaciones.',
             'features.f2.title': 'Turnos',
-            'features.f2.desc': 'Cargá, modifiqué o cancelá turnos en segundos.',
+            'features.f2.desc': 'Cargá, modificá o cancelá turnos en segundos.',
             'features.f3.desc': 'Mensajes prearmados para confirmar, recordar o reprogramar.',
             'features.f5.title': 'Celular y PC',
             'features.f5.desc': 'Funciona en cualquier dispositivo. No necesitás instalar nada.',
@@ -173,8 +174,17 @@ const I18n = {
             'cta.title': '¿Listo para organizarte?',
             'cta.subtitle': 'Creá tu cuenta en 2 minutos. Sin tarjeta, sin compromiso.',
 
+            // Install PWA
+            'install.title': 'Usala como app en tu celular',
+            'install.btn': 'Instalar aplicación',
+            'install.androidHint': 'Agregá MisTurnos a tu pantalla de inicio en un toque.',
+            'install.iosHint': 'En Safari tocá <strong>Compartir</strong> <i class="bi bi-box-arrow-up"></i> y luego <strong>"Agregar a inicio"</strong>.',
+            'install.iosModalTitle': 'Instalar en iPhone / iPad',
+            'install.iosModalBody': '<ol class="mb-0 ps-3"><li class="mb-2">Tocá el botón <strong>Compartir</strong> <i class="bi bi-box-arrow-up"></i> en la barra de Safari.</li><li>Elegí <strong>"Agregar a inicio"</strong> y confirmá arriba a la derecha.</li></ol>',
+            'install.genericHint': 'Abrí el menú del navegador y elegí "Instalar aplicación" o "Agregar a la pantalla principal".',
+            'install.success': 'MisTurnos instalada correctamente',
+
             // Common
-            'common.loading': 'Cargando...',
             'common.loading': 'Cargando...',
             'common.cancel': 'Cancelar',
             'common.save': 'Guardar',
@@ -196,6 +206,7 @@ const I18n = {
             'nav.import': 'Import Data',
             'nav.reportErrors': 'Report Errors',
             'nav.tutorial': 'View Tutorial',
+            'nav.installApp': 'Install App',
             'nav.logout': 'Log Out',
 
             // Login
@@ -343,6 +354,16 @@ const I18n = {
             'pricing.c5': 'Priority support',
             'cta.title': 'Ready to get organized?',
             'cta.subtitle': 'Create your account in 2 minutes. No card, no commitment.',
+
+            // Install PWA
+            'install.title': 'Use it as an app on your phone',
+            'install.btn': 'Install app',
+            'install.androidHint': 'Add MisTurnos to your home screen in one tap.',
+            'install.iosHint': 'In Safari, tap <strong>Share</strong> <i class="bi bi-box-arrow-up"></i> and then <strong>"Add to Home Screen"</strong>.',
+            'install.iosModalTitle': 'Install on iPhone / iPad',
+            'install.iosModalBody': '<ol class="mb-0 ps-3"><li class="mb-2">Tap the <strong>Share</strong> button <i class="bi bi-box-arrow-up"></i> in Safari.</li><li>Choose <strong>"Add to Home Screen"</strong> and confirm.</li></ol>',
+            'install.genericHint': 'Open your browser menu and select "Install app" or "Add to Home Screen".',
+            'install.success': 'MisTurnos installed successfully',
 
             // Common
             'common.loading': 'Loading...',
