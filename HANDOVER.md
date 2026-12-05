@@ -18,7 +18,7 @@ El repositorio Git principal (`origin: Sebar96/MisTurnos`) vive en la raíz `App
 
 ```
 AppAgenda/
-├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.1.7)
+├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.1.9)
 │   ├── index.html                       <- SPA principal (Dashboard, Pacientes, Turnos, Perfil)
 │   ├── admin.html                       <- Panel de control y métricas del administrador
 │   ├── landing.html                     <- Landing page comercial
@@ -40,6 +40,7 @@ AppAgenda/
 │       ├── tour.js                      <- Tutorial guiado interactivo de bienvenida
 │       ├── billing.js                   <- Planes y suscripciones Mercado Pago
 │       ├── messages.js                  <- Plantillas y disparador de WhatsApp
+│       ├── profile.js                   <- Perfil del profesional y preferencias de la práctica
 │       ├── monitor.js                   <- Registro de telemetría y errores
 │       ├── admin.js                     <- Métricas para el rol administrador
 │       └── i18n.js                      <- Traducción y textos (ES / EN)
@@ -49,9 +50,22 @@ AppAgenda/
 
 ---
 
-## 3. Estado de Tareas y Registro de Cambios
+## 3. Checkpoint Actual y Registro de Cambios
+
+### Último Checkpoint (2026-12-05)
+- **Ruta real del proyecto:** `C:\Users\sebal\OneDrive\Desktop\Proyectos y Cursos\AppAgenda` (app en `MisTurnos/`).
+- **Versión en producción:** `v2.1.9` (`sw.js` `misturnos-v17`).
+- **Firebase Hosting (primario):** https://misturnos-23c46.web.app (actualizado a `v2.1.9`).
+- **GitHub Pages (espejo):** https://sebar96.github.io/MisTurnos/ (actualizado a `v2.1.9`).
+- **Regla de continuidad:** creada en `AGENTS.md` para leer y actualizar este archivo en cada sesión.
+- **Qué se terminó en esta sesión:**
+  - Commit, push y deploy de `v2.1.8` (`2d0465d`).
+  - Creación de `AGENTS.md` y actualización continua de `HANDOVER.md`.
+  - Implementación de asistente de instalación PWA (`v2.1.9`) para Android/Chrome e iOS Safari + correcciones de textos en `landing.html` e `i18n.js`.
+- **Próximos pasos pendientes:** ver sección *Tareas Pendientes en Desarrollo* (Notificaciones Push / FCM y sincronización offline con IndexedDB).
 
 ### Tareas Completadas Recientemente:
+- [x] **Asistente de Instalación PWA y Landing Polish (v2.1.9 - 2026-12-05):** Botón de instalación en 1 toque (`beforeinstallprompt`) + guía Safari iOS en login y menú de usuario, y corrección de textos en `landing.html` e `i18n.js`.
 - [x] **Preferencias de la Práctica (v2.1.8 - 2026-11-12):** Configuración por profesional (Turno/Sesión/Consulta, tono formal/cercano en WhatsApp, switch de consultas online con Google Meet/Zoom). 100% retrocompatible para Bárbara (odontología).
 - [x] **Despliegue a Producción (v2.1.7 - 2026-11-11):** Firebase Hosting y reglas estrictas de Firestore compiladas y activas en producción (`https://misturnos-23c46.web.app`).
 - [x] **Barra de Navegación Inferior Móvil (v2.1.7 - 2026-11-11):** Bottom Navigation Bar con botón central flotante `+ Turno` para ergonomía táctil en smartphones.
@@ -73,7 +87,7 @@ AppAgenda/
 Para trabajar siempre con la versión correcta:
 1. Abrir la terminal y navegar a la carpeta de la app:
    ```powershell
-   cd "c:\Users\sebal\OneDrive\Desktop\AppAgenda\MisTurnos"
+   cd "C:\Users\sebal\OneDrive\Desktop\Proyectos y Cursos\AppAgenda\MisTurnos"
    ```
 2. Iniciar el servidor local:
    ```powershell
