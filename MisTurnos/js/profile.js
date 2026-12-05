@@ -33,6 +33,14 @@ const Profile = {
             document.getElementById('profileLinkedIn').value = profile.linkedin || '';
             document.getElementById('profileNeedsMedical').checked = profile.needsMedicalData || false;
 
+            // Preferencias de la práctica
+            document.getElementById('profileAppointmentTerm').value = profile.appointmentTerm || 'turno';
+            document.getElementById('profileMessageTone').value = profile.messageTone || 'formal';
+            const allowsOnline = profile.allowsOnline || false;
+            document.getElementById('profileAllowsOnline').checked = allowsOnline;
+            document.getElementById('profileOnlineLink').value = profile.onlineLink || '';
+            this.toggleOnlineLinkField(allowsOnline);
+
             const photoPreview = document.getElementById('profilePhotoPreview');
             if (profile.photo) {
                 photoPreview.src = profile.photo;
@@ -75,7 +83,11 @@ const Profile = {
             instagram: App.sanitize(document.getElementById('profileInstagram').value.trim()),
             facebook: App.sanitize(document.getElementById('profileFacebook').value.trim()),
             linkedin: App.sanitize(document.getElementById('profileLinkedIn').value.trim()),
-            needsMedicalData: document.getElementById('profileNeedsMedical').checked
+            needsMedicalData: document.getElementById('profileNeedsMedical').checked,
+            appointmentTerm: document.getElementById('profileAppointmentTerm').value || 'turno',
+            messageTone: document.getElementById('profileMessageTone').value || 'formal',
+            allowsOnline: document.getElementById('profileAllowsOnline').checked,
+            onlineLink: document.getElementById('profileOnlineLink').value.trim()
         };
 
         try {
@@ -87,6 +99,12 @@ const Profile = {
 
             await setDoc(userRef, profile, { merge: true });
 
+            // Sincronizar usuario activo en sesión
+            const currentUser = Auth.getCurrentUser();
+            if (currentUser) {
+                Object.assign(currentUser, profile);
+            }
+
             document.getElementById('navUserName').textContent = profile.name;
             document.getElementById('profileNameDisplay').textContent = profile.name;
             document.getElementById('profileSpecialtyDisplay').textContent = profile.specialty;
@@ -97,6 +115,20 @@ const Profile = {
         } catch (err) {
             console.error('[Profile] Error saving:', err);
             App.showToast('Error al guardar el perfil', 'danger');
+        }
+    },
+
+    toggleOnlineLinkField(forcedState) {
+        const isChecked = typeof forcedState === 'boolean'
+            ? forcedState
+            : (document.getElementById('profileAllowsOnline') && document.getElementById('profileAllowsOnline').checked);
+        const container = document.getElementById('profileOnlineLinkContainer');
+        if (container) {
+            if (isChecked) {
+                container.classList.remove('d-none');
+            } else {
+                container.classList.add('d-none');
+            }
         }
     },
 

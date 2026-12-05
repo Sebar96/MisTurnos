@@ -1,5 +1,15 @@
 # CHANGELOG — MisTurnos
 
+## v2.1.8 - 2026-11-12 - sw v16
+- feat: Sección "Preferencias de la Práctica" en Mi Perfil (`profile.js`, `index.html`):
+  - Selector de término de cita (`turno`, `sesión`, `consulta`) para adaptar la app y los mensajes por profesional.
+  - Selector de tono de WhatsApp (`formal` de usted vs `cercano` de vos/tú).
+  - Modalidad de atención online (`allowsOnline`): switch opcional para habilitar sesiones por videollamada y guardar enlace fijo (Meet/Zoom).
+  - Wizard de turnos adaptativo: si el profesional atiende online, permite elegir entre `📍 Presencial` u `💻 Online` y precargar el link de la sesión. En caso contrario, se mantiene el flujo clásico 100% presencial.
+  - Tarjetas de turnos con indicador `Online` y botón de un clic para abrir la videollamada.
+  - Mensajes de WhatsApp dinámicos (`messages.js`) que incorporan automáticamente el término preferido, el tono elegido y el enlace de conexión en citas virtuales.
+  - Garantía de retrocompatibilidad: valores predeterminados idénticos al flujo original para Bárbara y profesionales existentes.
+
 ## v2.1.7 - 2026-11-11 - sw v15
 - feat: Bottom Navigation Bar móvil (`#bottomNav` en `index.html:764`, `css/styles.css:1037`):
   - Barra de navegación inferior nativa para celulares (< 768px) con accesos a Inicio, Turnos, Pacientes y Perfil.

@@ -104,6 +104,11 @@ const Appointments = {
                                 </span>
                                 <span class="fw-bold fs-5">${appt.time}</span>
                                 <small class="text-muted">${App.getDayOfWeek(appt.date)}</small>
+                                ${appt.modality === 'online' ? `
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 ms-1">
+                                        <i class="bi bi-camera-video me-1"></i>Online
+                                    </span>
+                                ` : ''}
                             </div>
                             <div class="mb-1">
                                 <i class="bi bi-person me-1"></i>
@@ -117,6 +122,12 @@ const Appointments = {
                                 ${this.getStatusLabel(appt.status)}
                             </span>
                             <div class="d-flex gap-1 flex-wrap justify-content-end">
+                                ${appt.modality === 'online' && appt.meetingLink ? `
+                                    <a href="${App.escapeAttr(appt.meetingLink)}" target="_blank" rel="noopener"
+                                       class="btn btn-outline-info btn-sm" title="Abrir enlace de videollamada">
+                                        <i class="bi bi-camera-video"></i>
+                                    </a>
+                                ` : ''}
                                 ${patientPhone ? `
                                     <button class="btn btn-outline-success btn-sm" title="Mensajes WhatsApp"
                                             onclick="Messages.showModal('${apptIdAttr}')">
@@ -441,6 +452,22 @@ const Appointments = {
         this.selectPatient(newPatientId);
     },
 
+    toggleModalityLink(isOnline) {
+        const group = document.getElementById('aMeetingLinkGroup');
+        if (group) {
+            if (isOnline) {
+                group.classList.remove('d-none');
+                const input = document.getElementById('aMeetingLink');
+                if (input && !input.value) {
+                    const currentUser = Auth.getCurrentUser() || {};
+                    if (currentUser.onlineLink) input.value = currentUser.onlineLink;
+                }
+            } else {
+                group.classList.add('d-none');
+            }
+        }
+    },
+
     async renderDateTimeStep() {
         const patient = await Patients.getById(this._wizard.selectedPatientId);
         const isEditing = this._wizard.appointmentId !== null;
@@ -450,6 +477,13 @@ const Appointments = {
         const now = new Date();
         const defaultDate = appointment ? appointment.date : App.formatDate(now);
         const defaultTime = appointment ? appointment.time : String(now.getHours() + 1).padStart(2, '0') + ':00';
+
+        const currentUser = Auth.getCurrentUser() || {};
+        const allowsOnline = currentUser.allowsOnline === true;
+        const currentModality = appointment ? (appointment.modality || 'presencial') : 'presencial';
+        const defaultMeetingLink = appointment ? (appointment.meetingLink || '') : (currentUser.onlineLink || '');
+        const appointmentTerm = currentUser.appointmentTerm || 'turno';
+        const termName = appointmentTerm === 'sesion' ? 'Sesión' : (appointmentTerm === 'consulta' ? 'Consulta' : 'Turno');
 
         const body = document.getElementById('modalBody');
 
@@ -503,6 +537,29 @@ const Appointments = {
                                value="${appointment ? (appointment.reason || '') : ''}"
                                placeholder="Consulta general, control, etc.">
                     </div>
+                    ${allowsOnline ? `
+                        <div class="col-12">
+                            <label class="form-label fw-semibold"><i class="bi bi-geo-alt me-1"></i>Modalidad de la ${termName}</label>
+                            <div class="d-flex gap-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="aModality" id="modalityPresencial" value="presencial" ${currentModality !== 'online' ? 'checked' : ''} onchange="Appointments.toggleModalityLink(false)">
+                                    <label class="form-check-label" for="modalityPresencial">📍 Presencial</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="aModality" id="modalityOnline" value="online" ${currentModality === 'online' ? 'checked' : ''} onchange="Appointments.toggleModalityLink(true)">
+                                    <label class="form-check-label" for="modalityOnline">💻 Online (Videollamada)</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 ${currentModality !== 'online' ? 'd-none' : ''}" id="aMeetingLinkGroup">
+                            <label class="form-label fw-semibold"><i class="bi bi-camera-video me-1"></i>Enlace de videollamada</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
+                                <input type="url" class="form-control" id="aMeetingLink" value="${App.escapeAttr(defaultMeetingLink)}" placeholder="https://meet.google.com/...">
+                            </div>
+                            <small class="text-muted">Se enviará automáticamente al confirmar por WhatsApp.</small>
+                        </div>
+                    ` : ''}
                     <div class="col-12">
                         <label class="form-label fw-semibold">Notas internas</label>
                         <textarea class="form-control" id="aNotes" rows="2"
@@ -534,6 +591,15 @@ const Appointments = {
             reason: App.sanitize(document.getElementById('aReason').value.trim()),
             notes: App.sanitize(document.getElementById('aNotes').value.trim())
         };
+
+        const modalityEl = document.querySelector('input[name="aModality"]:checked');
+        data.modality = modalityEl ? modalityEl.value : 'presencial';
+        if (data.modality === 'online') {
+            const meetingLinkEl = document.getElementById('aMeetingLink');
+            data.meetingLink = meetingLinkEl ? meetingLinkEl.value.trim() : '';
+        } else {
+            data.meetingLink = '';
+        }
 
         const statusSelect = document.getElementById('aStatus');
         data.status = statusSelect ? statusSelect.value : 'scheduled';

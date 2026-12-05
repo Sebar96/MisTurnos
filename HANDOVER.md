@@ -52,6 +52,7 @@ AppAgenda/
 ## 3. Estado de Tareas y Registro de Cambios
 
 ### Tareas Completadas Recientemente:
+- [x] **Preferencias de la Práctica (v2.1.8 - 2026-11-12):** Configuración por profesional (Turno/Sesión/Consulta, tono formal/cercano en WhatsApp, switch de consultas online con Google Meet/Zoom). 100% retrocompatible para Bárbara (odontología).
 - [x] **Despliegue a Producción (v2.1.7 - 2026-11-11):** Firebase Hosting y reglas estrictas de Firestore compiladas y activas en producción (`https://misturnos-23c46.web.app`).
 - [x] **Barra de Navegación Inferior Móvil (v2.1.7 - 2026-11-11):** Bottom Navigation Bar con botón central flotante `+ Turno` para ergonomía táctil en smartphones.
 - [x] **Diseño Responsivo Móvil (v2.1.7 - 2026-11-11):** Tarjetas de turnos ergonómicas, modales tipo bottom-sheet, corrección de zoom en iOS.
