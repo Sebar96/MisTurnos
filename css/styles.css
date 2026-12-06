@@ -1114,3 +1114,146 @@ html[data-bs-theme="dark"] .btn-google:hover {
     }
 }
 
+/* ============================================================
+   AGENDA VISUAL (VISTAS DÍA Y SEMANA)
+   ============================================================ */
+.day-schedule {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.day-slot-row {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.day-slot-time {
+    width: 62px;
+    flex-shrink: 0;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    padding-top: 10px;
+    text-align: right;
+}
+
+.day-slot-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.day-slot-free {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.day-slot-free:hover {
+    border-color: var(--primary);
+    background-color: rgba(79, 70, 229, 0.05);
+}
+
+.day-slot-occupied {
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background-color: rgba(108, 117, 125, 0.08);
+}
+
+.day-appt-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    box-shadow: var(--shadow-sm);
+}
+
+.day-appt-card.status-confirmed { border-left-color: #10b981; }
+.day-appt-card.status-completed { border-left-color: #3b82f6; }
+.day-appt-card.status-scheduled { border-left-color: #f59e0b; }
+
+.week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.week-day-col {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    min-height: 180px;
+    overflow: hidden;
+}
+
+.week-day-col.is-today {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+}
+
+.week-day-col.is-offday {
+    opacity: 0.78;
+}
+
+.week-day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: rgba(79, 70, 229, 0.04);
+}
+
+.week-day-body {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.week-appt-chip {
+    padding: 6px 8px;
+    border-radius: 6px;
+    border-left: 3px solid var(--primary);
+    background-color: rgba(79, 70, 229, 0.08);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.week-appt-chip:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}
+
+.week-appt-chip.status-confirmed { border-left-color: #10b981; background-color: rgba(16, 185, 129, 0.1); }
+.week-appt-chip.status-completed { border-left-color: #3b82f6; background-color: rgba(59, 130, 246, 0.1); }
+.week-appt-chip.status-scheduled { border-left-color: #f59e0b; background-color: rgba(245, 158, 11, 0.12); }
+
+@media (max-width: 991.98px) {
+    .week-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .week-grid {
+        grid-template-columns: 1fr;
+    }
+    .week-day-col {
+        min-height: auto;
+    }
+}
+

@@ -46,6 +46,30 @@ const Profile = {
             document.getElementById('profileOnlineLink').value = profile.onlineLink || '';
             this.toggleOnlineLinkField(allowsOnline);
 
+            // Duración y horarios de atención
+            const defaultDuration = parseInt(profile.defaultDuration, 10) || 30;
+            const durationSelect = document.getElementById('profileDefaultDuration');
+            const customDurationInput = document.getElementById('profileCustomDuration');
+            const presetValues = ['15', '20', '30', '40', '45', '50', '60', '90', '120'];
+            if (durationSelect) {
+                if (presetValues.includes(String(defaultDuration))) {
+                    durationSelect.value = String(defaultDuration);
+                    this.toggleCustomDuration(false);
+                } else {
+                    durationSelect.value = 'custom';
+                    if (customDurationInput) customDurationInput.value = defaultDuration;
+                    this.toggleCustomDuration(true);
+                }
+            }
+            const workStartEl = document.getElementById('profileWorkStart');
+            const workEndEl = document.getElementById('profileWorkEnd');
+            if (workStartEl) workStartEl.value = profile.workStart || '08:00';
+            if (workEndEl) workEndEl.value = profile.workEnd || '20:00';
+            const workDays = Array.isArray(profile.workDays) ? profile.workDays.map(Number) : [1, 2, 3, 4, 5];
+            document.querySelectorAll('input[name="profileWorkDay"]').forEach((cb) => {
+                cb.checked = workDays.includes(Number(cb.value));
+            });
+
             const photoPreview = document.getElementById('profilePhotoPreview');
             if (profile.photo) {
                 photoPreview.src = profile.photo;
@@ -78,6 +102,13 @@ const Profile = {
                 const db = window.firebaseDB;
                 const uid = Auth.getUid();
 
+        const workStart = document.getElementById('profileWorkStart')?.value || '08:00';
+        const workEnd = document.getElementById('profileWorkEnd')?.value || '20:00';
+        if (workEnd <= workStart) {
+            App.showToast('La hora de cierre debe ser posterior a la hora de inicio', 'warning');
+            return;
+        }
+
         const profile = {
             name: App.sanitize(document.getElementById('profileName').value.trim()),
             specialty: App.sanitize(document.getElementById('profileSpecialty').value.trim()),
@@ -92,7 +123,11 @@ const Profile = {
             appointmentTerm: document.getElementById('profileAppointmentTerm').value || 'turno',
             messageTone: document.getElementById('profileMessageTone').value || 'formal',
             allowsOnline: document.getElementById('profileAllowsOnline').checked,
-            onlineLink: document.getElementById('profileOnlineLink').value.trim()
+            onlineLink: document.getElementById('profileOnlineLink').value.trim(),
+            defaultDuration: this.getSelectedDurationMinutes(),
+            workStart: workStart,
+            workEnd: workEnd,
+            workDays: this.getSelectedWorkDays()
         };
 
         try {
@@ -134,6 +169,33 @@ const Profile = {
             console.error('[Profile] Error saving:', err);
             App.showToast('Error al guardar el perfil', 'danger');
         }
+    },
+
+    toggleCustomDuration(forcedState) {
+        const select = document.getElementById('profileDefaultDuration');
+        const container = document.getElementById('profileCustomDurationContainer');
+        if (!container) return;
+        const isCustom = typeof forcedState === 'boolean' ? forcedState : (select && select.value === 'custom');
+        container.classList.toggle('d-none', !isCustom);
+    },
+
+    getSelectedDurationMinutes() {
+        const select = document.getElementById('profileDefaultDuration');
+        if (!select) return 30;
+        let val = select.value === 'custom'
+            ? parseInt(document.getElementById('profileCustomDuration')?.value, 10)
+            : parseInt(select.value, 10);
+        if (isNaN(val) || val < 5) val = 30;
+        if (val > 480) val = 480;
+        return val;
+    },
+
+    getSelectedWorkDays() {
+        const selected = [];
+        document.querySelectorAll('input[name="profileWorkDay"]:checked').forEach((cb) => {
+            selected.push(Number(cb.value));
+        });
+        return selected.length > 0 ? selected : [1, 2, 3, 4, 5];
     },
 
     toggleOnlineLinkField(forcedState) {
