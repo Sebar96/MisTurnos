@@ -806,6 +806,34 @@
                 <!-- Tab: Usuarios -->
                 <div id="adminTab-users" class="d-none">
                     <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-transparent">
+                            <div class="row g-2 align-items-center">
+                                <div class="col-md-5">
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                        <input type="text" class="form-control" id="adminUserSearch" placeholder="Buscar por nombre, email o nota..." oninput="Admin.renderUsersTable()">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select form-select-sm" id="adminUserFilter" onchange="Admin.renderUsersTable()">
+                                        <option value="all">Todos los usuarios</option>
+                                        <option value="courtesy">Cortesía / Amigos</option>
+                                        <option value="trial_active">Prueba activa</option>
+                                        <option value="trial_expired">Prueba vencida</option>
+                                        <option value="paid">Plan pago / activo</option>
+                                        <option value="disabled">Suspendidos</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 d-flex justify-content-md-end gap-2">
+                                    <button type="button" class="btn btn-outline-warning btn-sm d-none" id="adminUndoBtn" onclick="Admin.undoLastChange()">
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i>Deshacer último cambio
+                                    </button>
+                                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="Admin.loadUsers()">
+                                        <i class="bi bi-arrow-repeat me-1"></i>Actualizar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                         <div class="card-body">
                             <div id="adminUsersList" class="table-responsive">
                                 <div class="text-center text-muted py-4">Cargando...</div>
@@ -878,7 +906,7 @@
 
                 <!-- Tab: Actividad -->
                 <div id="adminTab-activity" class="d-none">
-                    <div class="card border-0 shadow-sm">
+                    <div class="card border-0 shadow-sm mb-4">
                         <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
                             <h6 class="fw-bold mb-0"><i class="bi bi-graph-up me-2"></i>Actividad de Usuarios</h6>
                             <button class="btn btn-outline-primary btn-sm" onclick="Admin.loadActivity()">
@@ -891,6 +919,32 @@
                             </div>
                         </div>
                     </div>
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-header bg-transparent">
+                                    <h6 class="fw-bold mb-0"><i class="bi bi-journal-check me-2"></i>Historial de Acciones Admin</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="adminAuditLogs" class="table-responsive">
+                                        <div class="text-center text-muted py-4">Cargando...</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-header bg-transparent">
+                                    <h6 class="fw-bold mb-0"><i class="bi bi-credit-card me-2"></i>Pagos Verificados (Mercado Pago)</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="adminPaymentsList" class="table-responsive">
+                                        <div class="text-center text-muted py-4">Cargando...</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -899,7 +953,7 @@
 
     <!-- Footer -->
     <footer id="appFooter" class="text-center text-muted py-3 border-top d-none" style="border-color: var(--border-color) !important; background-color: var(--bg-body);">
-        <small>© 2026 Sebastián Russo · MisTurnos <span id="appVersion" class="badge bg-primary ms-1">v2.3.2</span> · 
+        <small>© 2026 Sebastián Russo · MisTurnos <span id="appVersion" class="badge bg-primary ms-1">v2.3.3</span> · 
             <a href="terms.html" class="text-decoration-none"><span data-i18n="footer.terms">Términos</span></a> · 
             <a href="privacy.html" class="text-decoration-none"><span data-i18n="footer.privacy">Privacidad</span></a>
         </small>
@@ -987,14 +1041,14 @@
     <script src="js/i18n.js?v=5"></script>
     <script src="js/tour.js?v=2"></script>
     <script src="js/demo.js?v=2"></script>
-    <script src="js/app.js?v=18"></script>
-    <script src="js/auth.js?v=7"></script>
+    <script src="js/app.js?v=19"></script>
+    <script src="js/auth.js?v=8"></script>
     <script src="js/patients.js?v=9"></script>
     <script src="js/appointments.js?v=9"></script>
     <script src="js/profile.js?v=11"></script>
     <script src="js/messages.js?v=2"></script>
     <script src="js/monitor.js?v=3"></script>
-    <script src="js/billing.js?v=11"></script>
-    <script src="js/admin.js?v=6"></script>
+    <script src="js/billing.js?v=12"></script>
+    <script src="js/admin.js?v=7"></script>
 </body>
 </html>

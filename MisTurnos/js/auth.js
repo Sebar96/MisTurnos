@@ -43,6 +43,12 @@ const Auth = {
 
             if (docSnap.exists()) {
                 this._userProfile = { id: uid, ...docSnap.data() };
+                if (this._userProfile.accountDisabled === true && !this.isAdmin()) {
+                    const { signOut } = window.firebaseExports;
+                    await signOut(window.firebaseAuth);
+                    App.showToast('Tu cuenta está temporalmente suspendida. Contactá al administrador.', 'warning');
+                    return;
+                }
             } else {
                 this._userProfile = { id: uid, name: '', email: '', specialty: '' };
             }

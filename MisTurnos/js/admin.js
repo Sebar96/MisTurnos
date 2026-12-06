@@ -96,6 +96,69 @@ const Admin = {
     },
 
     _usersCache: [],
+    _undoStack: [],
+
+    _captureUserSnapshot(user) {
+        return {
+            userId: user.id,
+            label: user.name || user.email || user.id,
+            fields: {
+                planId: user.planId || 'basic',
+                isCourtesy: user.isCourtesy === true,
+                planTrial: user.planTrial === true,
+                planTrialExpiry: user.planTrialExpiry || null,
+                subscriptionStatus: user.subscriptionStatus || 'active',
+                customMaxPatients: typeof user.customMaxPatients === 'number' ? user.customMaxPatients : null,
+                accountDisabled: user.accountDisabled === true,
+                adminNote: user.adminNote || '',
+                onboardingDone: user.onboardingDone === true
+            }
+        };
+    },
+
+    _pushUndoSnapshot(snapshot) {
+        this._undoStack.push(snapshot);
+        if (this._undoStack.length > 20) this._undoStack.shift();
+        this._syncUndoButton();
+    },
+
+    _syncUndoButton() {
+        const btn = document.getElementById('adminUndoBtn');
+        if (btn) btn.classList.toggle('d-none', this._undoStack.length === 0);
+    },
+
+    async undoLastChange() {
+        const snap = this._undoStack.pop();
+        this._syncUndoButton();
+        if (!snap) return;
+
+        const { doc, setDoc } = window.firebaseExports;
+        const db = window.firebaseDB;
+
+        try {
+            await setDoc(doc(db, 'users', snap.userId), {
+                ...snap.fields,
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+            App.logActivity('admin_undo', `Deshizo último cambio sobre ${snap.label} (${snap.userId})`);
+            App.showToast(`Se deshizo el cambio en ${snap.label}`, 'info');
+            await this.loadUsers();
+        } catch (err) {
+            console.error('[Admin] Undo error:', err);
+            this._undoStack.push(snap);
+            this._syncUndoButton();
+            App.showToast('Error al deshacer el cambio', 'danger');
+        }
+    },
+
+    _getUserAccessMode(user) {
+        if (user.accountDisabled) return 'disabled';
+        if (user.isCourtesy) return 'courtesy';
+        if (user.planTrial && user.planTrialExpiry) {
+            return new Date() > new Date(user.planTrialExpiry) ? 'trial_expired' : 'trial_active';
+        }
+        return 'paid';
+    },
 
     async loadUsers() {
         const { collection, getDocs } = window.firebaseExports;
@@ -103,73 +166,117 @@ const Admin = {
 
         try {
             const usersSnapshot = await getDocs(collection(db, 'users'));
-            const users = usersSnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-            this._usersCache = users;
+            this._usersCache = usersSnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+            this._syncUndoButton();
+            this.renderUsersTable();
+        } catch (err) {
+            console.error('[Admin] Load users error:', err);
+        }
+    },
 
-            const container = document.getElementById('adminUsersList');
-            if (users.length === 0) {
-                container.innerHTML = '<div class="text-center text-muted py-4">No hay usuarios registrados</div>';
-                return;
-            }
+    renderUsersTable() {
+        const container = document.getElementById('adminUsersList');
+        if (!container) return;
 
-            const planNames = { basic: 'Básico', professional: 'Profesional', clinic: 'Consultorio' };
-            const planColors = { basic: 'secondary', professional: 'primary', clinic: 'success' };
+        const search = (document.getElementById('adminUserSearch')?.value || '').trim().toLowerCase();
+        const filterMode = document.getElementById('adminUserFilter')?.value || 'all';
 
-            container.innerHTML = `
-                <table class="table table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>Nombre</th>
-                            <th>Email</th>
-                            <th>Plan / Acceso</th>
-                            <th>Registro</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${users.map((u) => {
-                            const planId = u.planId || 'basic';
-                            const planLabel = planNames[planId] || 'Básico';
-                            const planColor = planColors[planId] || 'secondary';
-                            let accessBadge = '';
-                            if (u.isCourtesy) {
-                                accessBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle ms-1"><i class="bi bi-gift me-1"></i>Cortesía</span>';
-                            } else if (u.planTrial && u.planTrialExpiry) {
-                                const daysLeft = Math.ceil((new Date(u.planTrialExpiry) - new Date()) / 86400000);
-                                accessBadge = daysLeft > 0
-                                    ? `<span class="badge bg-info-subtle text-info border border-info-subtle ms-1">Prueba ${daysLeft}d</span>`
-                                    : '<span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-1">Prueba vencida</span>';
-                            }
-                            const uidAttr = App.escapeAttr(u.id);
-                            return `
-                            <tr>
-                                <td>
-                                    <div class="fw-semibold">${App.escapeHtml(u.name || 'Sin nombre')}</div>
-                                    <small class="text-muted">${App.escapeHtml(u.specialty || 'N/A')}</small>
-                                </td>
-                                <td>${App.escapeHtml(u.email || '')}</td>
-                                <td>
-                                    <span class="badge bg-${planColor}">${planLabel}</span>
-                                    ${accessBadge}
-                                </td>
-                                <td>${u.createdAt ? new Date(u.createdAt).toLocaleDateString('es-AR') : 'N/A'}</td>
-                                <td>
-                                    <div class="d-flex gap-1">
-                                        <button class="btn btn-outline-primary btn-sm" title="Gestionar plan / cortesía" onclick="Admin.showManageAccessModal('${uidAttr}')">
-                                            <i class="bi bi-gift"></i>
+        const filtered = this._usersCache.filter((u) => {
+            const matchesSearch = !search ||
+                (u.name || '').toLowerCase().includes(search) ||
+                (u.email || '').toLowerCase().includes(search) ||
+                (u.specialty || '').toLowerCase().includes(search) ||
+                (u.adminNote || '').toLowerCase().includes(search);
+            if (!matchesSearch) return false;
+
+            if (filterMode === 'all') return true;
+            return this._getUserAccessMode(u) === filterMode;
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = '<div class="text-center text-muted py-4">No hay usuarios que coincidan</div>';
+            return;
+        }
+
+        const planNames = { basic: 'Básico', professional: 'Profesional', clinic: 'Consultorio' };
+        const planColors = { basic: 'secondary', professional: 'primary', clinic: 'success' };
+
+        container.innerHTML = `
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Plan / Acceso</th>
+                        <th>Registro</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${filtered.map((u) => {
+                        const planId = u.planId || 'basic';
+                        const planLabel = planNames[planId] || 'Básico';
+                        const planColor = planColors[planId] || 'secondary';
+                        const mode = this._getUserAccessMode(u);
+                        let accessBadge = '';
+                        if (mode === 'disabled') {
+                            accessBadge = '<span class="badge bg-danger ms-1">Suspendido</span>';
+                        } else if (mode === 'courtesy') {
+                            accessBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle ms-1"><i class="bi bi-gift me-1"></i>Cortesía</span>';
+                        } else if (mode === 'trial_active') {
+                            const daysLeft = Math.ceil((new Date(u.planTrialExpiry) - new Date()) / 86400000);
+                            accessBadge = `<span class="badge bg-info-subtle text-info border border-info-subtle ms-1">Prueba ${daysLeft}d</span>`;
+                        } else if (mode === 'trial_expired') {
+                            accessBadge = '<span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-1">Prueba vencida</span>';
+                        } else {
+                            accessBadge = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">Activo</span>';
+                        }
+
+                        let limitNote = '';
+                        if (typeof u.customMaxPatients === 'number') {
+                            limitNote = `<div class="small text-muted">Tope: ${u.customMaxPatients === -1 ? 'Ilimitado' : u.customMaxPatients + ' pac.'}</div>`;
+                        }
+
+                        const uidAttr = App.escapeAttr(u.id);
+                        const isSelf = Auth.getUid() === u.id;
+                        const isDisabled = u.accountDisabled === true;
+
+                        return `
+                        <tr class="${isDisabled ? 'opacity-75' : ''}">
+                            <td>
+                                <div class="fw-semibold">${App.escapeHtml(u.name || 'Sin nombre')}</div>
+                                <small class="text-muted">${App.escapeHtml(u.specialty || 'N/A')}</small>
+                                ${u.adminNote ? `<div class="small text-primary"><i class="bi bi-sticky me-1"></i>${App.escapeHtml(u.adminNote)}</div>` : ''}
+                            </td>
+                            <td>${App.escapeHtml(u.email || '')}</td>
+                            <td>
+                                <span class="badge bg-${planColor}">${planLabel}</span>
+                                ${accessBadge}
+                                ${limitNote}
+                            </td>
+                            <td>${u.createdAt ? new Date(u.createdAt).toLocaleDateString('es-AR') : 'N/A'}</td>
+                            <td>
+                                <div class="d-flex gap-1 flex-wrap">
+                                    <button class="btn btn-outline-secondary btn-sm" title="Ver ficha y respaldo" onclick="Admin.showUserDetailModal('${uidAttr}')">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" title="Control de plan, cortesía y límites" onclick="Admin.showManageAccessModal('${uidAttr}')">
+                                        <i class="bi bi-sliders"></i>
+                                    </button>
+                                    ${!isSelf ? `
+                                        <button class="btn btn-outline-${isDisabled ? 'success' : 'warning'} btn-sm" title="${isDisabled ? 'Reactivar cuenta' : 'Suspender cuenta'}" onclick="Admin.toggleSuspendUser('${uidAttr}')">
+                                            <i class="bi bi-${isDisabled ? 'play-circle' : 'pause-circle'}"></i>
                                         </button>
                                         <button class="btn btn-outline-danger btn-sm" title="Eliminar usuario" onclick="Admin.deleteUser('${uidAttr}', '${App.escapeAttr(u.name || u.email || 'Usuario')}')">
                                             <i class="bi bi-trash"></i>
                                         </button>
-                                    </div>
-                                </td>
-                            </tr>`;
-                        }).join('')}
-                    </tbody>
-                </table>`;
-        } catch (err) {
-            console.error('[Admin] Load users error:', err);
-        }
+                                    ` : ''}
+                                </div>
+                            </td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            </table>`;
     },
 
     showManageAccessModal(userId) {
@@ -180,33 +287,76 @@ const Admin = {
         }
 
         const currentPlanId = user.planId || 'basic';
-        const isCourtesy = user.isCourtesy === true;
+        let accessMode = 'paid';
+        let trialDaysDefault = 30;
+        if (user.isCourtesy) {
+            accessMode = 'courtesy';
+        } else if (user.planTrial) {
+            accessMode = 'trial';
+            if (user.planTrialExpiry) {
+                const diff = Math.ceil((new Date(user.planTrialExpiry) - new Date()) / 86400000);
+                trialDaysDefault = Math.max(0, diff);
+            }
+        }
+        const customLimitVal = typeof user.customMaxPatients === 'number' ? String(user.customMaxPatients) : '';
 
-        document.getElementById('modalTitle').textContent = `Acceso de ${user.name || user.email}`;
+        document.getElementById('modalTitle').textContent = `Control de acceso: ${user.name || user.email}`;
         document.getElementById('modalBody').innerHTML = `
             <div class="mb-3">
-                <div class="small text-muted">${App.escapeHtml(user.email || '')}</div>
+                <div class="small text-muted">${App.escapeHtml(user.email || '')} · UID: <code>${App.escapeHtml(user.id)}</code></div>
             </div>
-            <div class="form-check form-switch mb-3 p-3 rounded border bg-body-tertiary">
-                <input class="form-check-input ms-0 me-2" type="checkbox" id="adminCourtesyToggle" ${isCourtesy ? 'checked' : ''}>
-                <label class="form-check-label fw-semibold" for="adminCourtesyToggle">
-                    <i class="bi bi-gift text-success me-1"></i>Acceso de cortesía / Amigo (sin vencimiento)
-                </label>
-                <div class="small text-muted mt-1">
-                    Si está activo, nunca se le vence la prueba gratuita ni le salta el cobro dentro del plan asignado.
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Modo de acceso</label>
+                <div class="d-grid gap-2">
+                    <div class="form-check p-3 rounded border bg-body-tertiary">
+                        <input class="form-check-input ms-0 me-2" type="radio" name="adminAccessMode" id="modeCourtesy" value="courtesy" ${accessMode === 'courtesy' ? 'checked' : ''} onchange="Admin._toggleTrialDaysField()">
+                        <label class="form-check-label fw-semibold" for="modeCourtesy">
+                            <i class="bi bi-gift text-success me-1"></i>Cortesía / Amigo (gratis, sin vencimiento)
+                        </label>
+                    </div>
+                    <div class="form-check p-3 rounded border bg-body-tertiary">
+                        <input class="form-check-input ms-0 me-2" type="radio" name="adminAccessMode" id="modeTrial" value="trial" ${accessMode === 'trial' ? 'checked' : ''} onchange="Admin._toggleTrialDaysField()">
+                        <label class="form-check-label fw-semibold" for="modeTrial">
+                            <i class="bi bi-clock text-info me-1"></i>Prueba gratuita (con vencimiento en días)
+                        </label>
+                        <div id="adminTrialDaysGroup" class="mt-2 ${accessMode !== 'trial' ? 'd-none' : ''}">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Días desde hoy</span>
+                                <input type="number" class="form-control" id="adminTrialDays" min="0" max="3650" value="${trialDaysDefault}">
+                                <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('adminTrialDays').value=0">Vencer</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('adminTrialDays').value=30">30d</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('adminTrialDays').value=90">90d</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-check p-3 rounded border bg-body-tertiary">
+                        <input class="form-check-input ms-0 me-2" type="radio" name="adminAccessMode" id="modePaid" value="paid" ${accessMode === 'paid' ? 'checked' : ''} onchange="Admin._toggleTrialDaysField()">
+                        <label class="form-check-label fw-semibold" for="modePaid">
+                            <i class="bi bi-check-circle text-primary me-1"></i>Plan activo manual (sin vencimiento de prueba)
+                        </label>
+                    </div>
                 </div>
             </div>
-            <div class="mb-3">
-                <label class="form-label fw-semibold">Plan asignado</label>
-                <select class="form-select" id="adminUserPlanId">
-                    <option value="basic" ${currentPlanId === 'basic' ? 'selected' : ''}>Básico (hasta 25 pacientes)</option>
-                    <option value="professional" ${currentPlanId === 'professional' ? 'selected' : ''}>Profesional (hasta 50 pacientes)</option>
-                    <option value="clinic" ${currentPlanId === 'clinic' ? 'selected' : ''}>Consultorio (pacientes ilimitados)</option>
-                </select>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Plan asignado</label>
+                    <select class="form-select" id="adminUserPlanId">
+                        <option value="basic" ${currentPlanId === 'basic' ? 'selected' : ''}>Básico (estándar 25 pac.)</option>
+                        <option value="professional" ${currentPlanId === 'professional' ? 'selected' : ''}>Profesional (estándar 50 pac.)</option>
+                        <option value="clinic" ${currentPlanId === 'clinic' ? 'selected' : ''}>Consultorio (ilimitado)</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Límite personalizado (opcional)</label>
+                    <input type="number" class="form-control" id="adminCustomMaxPatients" min="-1" placeholder="Vacío = estándar del plan (-1 = ilim.)" value="${App.escapeAttr(customLimitVal)}">
+                </div>
             </div>
-            <div class="form-check d-none" id="adminResetTrialGroup">
-                <input class="form-check-input" type="checkbox" id="adminResetTrial">
-                <label class="form-check-label small" for="adminResetTrial">Reiniciar prueba gratuita por 30 días</label>
+
+            <div class="mb-2">
+                <label class="form-label fw-semibold">Nota interna de Admin</label>
+                <input type="text" class="form-control" id="adminUserNote" maxlength="120" placeholder="Ej: Amigo de la facu, tester iOS..." value="${App.escapeAttr(user.adminNote || '')}">
             </div>`;
 
         document.getElementById('modalFooter').innerHTML = `
@@ -215,52 +365,209 @@ const Admin = {
                 <i class="bi bi-check-circle me-1"></i>Guardar cambios
             </button>`;
 
-        const toggleEl = document.getElementById('adminCourtesyToggle');
-        const resetGroup = document.getElementById('adminResetTrialGroup');
-        if (toggleEl && resetGroup) {
-            const syncResetVisibility = () => resetGroup.classList.toggle('d-none', toggleEl.checked);
-            syncResetVisibility();
-            toggleEl.addEventListener('change', syncResetVisibility);
-        }
-
         new bootstrap.Modal(document.getElementById('appModal')).show();
     },
 
-    async saveUserAccess(userId) {
-        const isCourtesy = document.getElementById('adminCourtesyToggle')?.checked === true;
-        const planId = document.getElementById('adminUserPlanId')?.value || 'basic';
-        const resetTrial = document.getElementById('adminResetTrial')?.checked === true;
+    _toggleTrialDaysField() {
+        const mode = document.querySelector('input[name="adminAccessMode"]:checked')?.value;
+        const group = document.getElementById('adminTrialDaysGroup');
+        if (group) group.classList.toggle('d-none', mode !== 'trial');
+    },
 
-        const { doc, setDoc } = window.firebaseExports;
-        const db = window.firebaseDB;
+    async saveUserAccess(userId) {
+        const user = this._usersCache.find((u) => u.id === userId);
+        if (!user) return;
+
+        const mode = document.querySelector('input[name="adminAccessMode"]:checked')?.value || 'courtesy';
+        const planId = document.getElementById('adminUserPlanId')?.value || 'basic';
+        const customRaw = (document.getElementById('adminCustomMaxPatients')?.value || '').trim();
+        const adminNote = App.sanitize((document.getElementById('adminUserNote')?.value || '').trim());
+
+        let customMaxPatients = null;
+        if (customRaw !== '') {
+            const parsed = parseInt(customRaw, 10);
+            if (!isNaN(parsed) && parsed >= -1) customMaxPatients = parsed;
+        }
 
         const payload = {
             planId,
-            isCourtesy,
+            isCourtesy: mode === 'courtesy',
             subscriptionStatus: 'active',
+            customMaxPatients,
+            adminNote,
             updatedAt: new Date().toISOString()
         };
 
-        if (isCourtesy) {
+        if (mode === 'trial') {
+            const days = Math.max(0, parseInt(document.getElementById('adminTrialDays')?.value, 10) || 0);
+            const expiry = new Date();
+            if (days === 0) {
+                expiry.setDate(expiry.getDate() - 1);
+            } else {
+                expiry.setDate(expiry.getDate() + days);
+            }
+            payload.planTrial = true;
+            payload.planTrialExpiry = expiry.toISOString();
+        } else {
             payload.planTrial = false;
             payload.planTrialExpiry = null;
-        } else if (resetTrial) {
-            const trialExpiry = new Date();
-            trialExpiry.setDate(trialExpiry.getDate() + 30);
-            payload.planTrial = true;
-            payload.planTrialExpiry = trialExpiry.toISOString();
         }
+
+        const { doc, setDoc } = window.firebaseExports;
+        const db = window.firebaseDB;
+        const snapshot = this._captureUserSnapshot(user);
 
         try {
             await setDoc(doc(db, 'users', userId), payload, { merge: true });
-            const modalEl = document.getElementById('appModal');
-            bootstrap.Modal.getInstance(modalEl)?.hide();
-            App.logActivity('admin_update_access', `Actualizó acceso (${planId}, cortesía=${isCourtesy}) para ${userId}`);
-            App.showToast(isCourtesy ? 'Acceso de cortesía activado' : 'Acceso actualizado', 'success');
+            this._pushUndoSnapshot(snapshot);
+            bootstrap.Modal.getInstance(document.getElementById('appModal'))?.hide();
+            App.logActivity('admin_update_access', `Actualizó acceso (${mode}, plan=${planId}, customMax=${customMaxPatients}) para ${user.email || userId}`);
+            App.showToast('Acceso actualizado (podés deshacerlo si querés)', 'success');
             this.loadUsers();
         } catch (err) {
             console.error('[Admin] Save user access error:', err);
             App.showToast('Error al actualizar acceso', 'danger');
+        }
+    },
+
+    async toggleSuspendUser(userId) {
+        const user = this._usersCache.find((u) => u.id === userId);
+        if (!user) return;
+        if (Auth.getUid() === userId) {
+            App.showToast('No podés suspender tu propia cuenta de Admin', 'warning');
+            return;
+        }
+
+        const willSuspend = user.accountDisabled !== true;
+        const confirmed = await App.confirmAction(
+            willSuspend
+                ? `¿Suspender temporalmente a ${user.name || user.email}? No se borrarán sus datos y podés reactivarlo cuando quieras.`
+                : `¿Reactivar la cuenta de ${user.name || user.email}?`,
+            {
+                confirmText: willSuspend ? 'Suspender' : 'Reactivar',
+                confirmColor: willSuspend ? 'warning' : 'success'
+            }
+        );
+        if (!confirmed) return;
+
+        const { doc, setDoc } = window.firebaseExports;
+        const db = window.firebaseDB;
+        const snapshot = this._captureUserSnapshot(user);
+
+        try {
+            await setDoc(doc(db, 'users', userId), {
+                accountDisabled: willSuspend,
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+            this._pushUndoSnapshot(snapshot);
+            App.logActivity(willSuspend ? 'admin_suspend_user' : 'admin_reactivate_user', `${willSuspend ? 'Suspendió' : 'Reactivó'} a ${user.email || userId}`);
+            App.showToast(willSuspend ? 'Cuenta suspendida (reversible)' : 'Cuenta reactivada', 'info');
+            this.loadUsers();
+        } catch (err) {
+            console.error('[Admin] Suspend toggle error:', err);
+            App.showToast('Error al cambiar estado de la cuenta', 'danger');
+        }
+    },
+
+    async showUserDetailModal(userId) {
+        const user = this._usersCache.find((u) => u.id === userId);
+        if (!user) return;
+
+        const { collection, getDocs } = window.firebaseExports;
+        const db = window.firebaseDB;
+        let patientsCount = 0;
+        let apptsCount = 0;
+
+        try {
+            const [pSnap, aSnap] = await Promise.all([
+                getDocs(collection(db, 'users', userId, 'patients')),
+                getDocs(collection(db, 'users', userId, 'appointments'))
+            ]);
+            patientsCount = pSnap.size;
+            apptsCount = aSnap.size;
+        } catch (e) {}
+
+        const uidAttr = App.escapeAttr(userId);
+        document.getElementById('modalTitle').textContent = `Ficha: ${user.name || user.email}`;
+        document.getElementById('modalBody').innerHTML = `
+            <div class="row g-2 small mb-3">
+                <div class="col-6"><strong>Email:</strong> ${App.escapeHtml(user.email || '')}</div>
+                <div class="col-6"><strong>Especialidad:</strong> ${App.escapeHtml(user.specialty || 'N/A')}</div>
+                <div class="col-6"><strong>Pacientes:</strong> ${patientsCount}</div>
+                <div class="col-6"><strong>Turnos:</strong> ${apptsCount}</div>
+                <div class="col-6"><strong>Término:</strong> ${App.escapeHtml(user.appointmentTerm || 'turno')} (${App.escapeHtml(user.messageTone || 'formal')})</div>
+                <div class="col-6"><strong>Duración / Horario:</strong> ${user.defaultDuration || 30}m (${user.workStart || '08:00'}–${user.workEnd || '20:00'})</div>
+                <div class="col-12"><strong>Online:</strong> ${user.allowsOnline ? 'Sí (' + App.escapeHtml(user.onlineLink || 'sin link') + ')' : 'No'}</div>
+                ${user.adminNote ? `<div class="col-12"><strong>Nota Admin:</strong> ${App.escapeHtml(user.adminNote)}</div>` : ''}
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="Admin.exportUserBackup('${uidAttr}')">
+                    <i class="bi bi-download me-1"></i>Descargar respaldo JSON
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="Admin.resetUserOnboarding('${uidAttr}')">
+                    <i class="bi bi-signpost-2 me-1"></i>Reiniciar tutorial
+                </button>
+            </div>`;
+
+        document.getElementById('modalFooter').innerHTML = `
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>`;
+
+        new bootstrap.Modal(document.getElementById('appModal')).show();
+    },
+
+    async exportUserBackup(userId) {
+        const user = this._usersCache.find((u) => u.id === userId);
+        if (!user) return;
+        const { collection, getDocs } = window.firebaseExports;
+        const db = window.firebaseDB;
+
+        try {
+            const [pSnap, aSnap] = await Promise.all([
+                getDocs(collection(db, 'users', userId, 'patients')),
+                getDocs(collection(db, 'users', userId, 'appointments'))
+            ]);
+            const payload = {
+                exportedByAdmin: true,
+                exportDate: new Date().toISOString(),
+                profile: user,
+                patients: pSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+                appointments: aSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_${(user.email || userId).replace(/[^a-zA-Z0-9._-]/g, '_')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            App.showToast('Respaldo descargado', 'success');
+        } catch (err) {
+            console.error('[Admin] Backup export error:', err);
+            App.showToast('Error al exportar respaldo', 'danger');
+        }
+    },
+
+    async resetUserOnboarding(userId) {
+        const user = this._usersCache.find((u) => u.id === userId);
+        if (!user) return;
+        const { doc, setDoc } = window.firebaseExports;
+        const db = window.firebaseDB;
+        const snapshot = this._captureUserSnapshot(user);
+
+        try {
+            await setDoc(doc(db, 'users', userId), {
+                onboardingDone: false,
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+            this._pushUndoSnapshot(snapshot);
+            App.logActivity('admin_reset_onboarding', `Reinició tutorial de ${user.email || userId}`);
+            App.showToast('Tutorial reiniciado para ese usuario', 'success');
+            this.loadUsers();
+        } catch (err) {
+            console.error('[Admin] Reset onboarding error:', err);
+            App.showToast('Error al reiniciar tutorial', 'danger');
         }
     },
 
@@ -391,10 +698,88 @@ const Admin = {
             console.error('[Admin] Load activity error:', err);
             container.innerHTML = '<div class="text-center text-muted py-4">Error al cargar actividad</div>';
         }
+
+        this.loadAdminLogs();
+        this.loadPayments();
+    },
+
+    async loadAdminLogs() {
+        const container = document.getElementById('adminAuditLogs');
+        if (!container) return;
+        const { collection, getDocs, query, orderBy, limit } = window.firebaseExports;
+        const db = window.firebaseDB;
+
+        try {
+            const q = query(collection(db, 'activityLog'), orderBy('timestamp', 'desc'), limit(25));
+            const snap = await getDocs(q);
+            if (snap.empty) {
+                container.innerHTML = '<div class="text-center text-muted py-3 small">Sin acciones registradas</div>';
+                return;
+            }
+            const logs = snap.docs.map((d) => d.data());
+            container.innerHTML = `
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Fecha</th><th>Acción</th><th>Detalle</th></tr></thead>
+                    <tbody>
+                        ${logs.map((l) => `
+                            <tr>
+                                <td><small class="text-muted">${l.timestamp ? new Date(l.timestamp).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</small></td>
+                                <td><span class="badge bg-secondary-subtle text-secondary">${App.escapeHtml(l.action || '')}</span></td>
+                                <td><small>${App.escapeHtml(l.details || '')}</small></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>`;
+        } catch (err) {
+            console.error('[Admin] Audit logs error:', err);
+            container.innerHTML = '<div class="text-center text-muted py-3 small">No se pudieron cargar los logs</div>';
+        }
+    },
+
+    async loadPayments() {
+        const container = document.getElementById('adminPaymentsList');
+        if (!container) return;
+        const { collection, getDocs, query, orderBy, limit } = window.firebaseExports;
+        const db = window.firebaseDB;
+
+        try {
+            const q = query(collection(db, 'payments'), orderBy('processedAt', 'desc'), limit(25));
+            const snap = await getDocs(q);
+            if (snap.empty) {
+                container.innerHTML = '<div class="text-center text-muted py-3 small">Sin pagos registrados aún</div>';
+                return;
+            }
+            const rows = snap.docs.map((d) => d.data());
+            container.innerHTML = `
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Fecha</th><th>Plan</th><th>Monto</th><th>Origen</th></tr></thead>
+                    <tbody>
+                        ${rows.map((p) => `
+                            <tr>
+                                <td><small class="text-muted">${p.processedAt ? new Date(p.processedAt).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</small></td>
+                                <td><span class="badge bg-primary">${App.escapeHtml(p.planId || '')}</span></td>
+                                <td class="fw-semibold">$${Number(p.amount || 0).toLocaleString('es-AR')}</td>
+                                <td><small class="text-muted">${App.escapeHtml(p.source || '')}</small></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>`;
+        } catch (err) {
+            console.error('[Admin] Load payments error:', err);
+            container.innerHTML = '<div class="text-center text-muted py-3 small">No se pudieron cargar los pagos</div>';
+        }
     },
 
     async deleteUser(userId, userName) {
-        if (!confirm(`¿Eliminar a ${userName} y todos sus datos?`)) return;
+        if (Auth.getUid() === userId) {
+            App.showToast('No podés eliminar tu propia cuenta de Admin', 'warning');
+            return;
+        }
+        const confirmed = await App.confirmAction(
+            `¿Eliminar definitivamente a ${userName}? Podés descargar un respaldo JSON desde 👁️ antes, o usar Suspender (⏸) para algo reversible.`,
+            { confirmText: 'Eliminar definitivo', confirmColor: 'danger' }
+        );
+        if (!confirmed) return;
 
         const { doc, deleteDoc } = window.firebaseExports;
         const db = window.firebaseDB;
