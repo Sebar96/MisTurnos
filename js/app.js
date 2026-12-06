@@ -47,6 +47,11 @@ const App = {
         console.log('[App] Inicializando MisTurnos...');
         const versionEl = document.getElementById('appVersion');
         if (versionEl) versionEl.textContent = 'v' + this.APP_VERSION;
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('demo') === '1') {
+            this._autoStartDemo = true;
+            window.history.replaceState({}, '', window.location.pathname);
+        }
         this.registerServiceWorker();
         this.initInstallPrompt();
         this.loadTheme();
@@ -72,7 +77,7 @@ const App = {
         console.log('[App] MisTurnos listo.');
     },
 
-    APP_VERSION: '2.1.9',
+    APP_VERSION: '2.2.0',
 
     _deferredInstallPrompt: null,
 
@@ -167,7 +172,7 @@ const App = {
 
     registerServiceWorker() {
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=2.1.9', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw.js?v=2.2.0', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[App] Service Worker registrado:', reg.scope);
 
                 // Detectar actualizaciones
@@ -434,7 +439,9 @@ const App = {
         try {
             const profile = {};
             const uid = Auth.getUid();
-            if (uid) {
+            if (typeof Demo !== 'undefined' && Demo.isActive()) {
+                Object.assign(profile, Demo.getProfile() || {});
+            } else if (uid) {
                 const { doc, getDoc } = window.firebaseExports;
                 const db = window.firebaseDB;
                 const docSnap = await getDoc(doc(db, 'users', uid));
@@ -473,6 +480,11 @@ const App = {
     },
 
     async importData(event) {
+        if (typeof Demo !== 'undefined' && Demo.isActive()) {
+            this.showToast('La importación está deshabilitada en Modo Demo', 'info');
+            event.target.value = '';
+            return;
+        }
         const file = event.target.files[0];
         if (!file) return;
 
@@ -504,7 +516,12 @@ const App = {
                 const db = window.firebaseDB;
 
                 if (data.profile) {
-                    await setDoc(doc(db, 'users', uid), data.profile, { merge: true });
+                    const {
+                        planId, planTrial, planTrialExpiry,
+                        subscriptionStatus, paidAt, lastPaymentId,
+                        ...safeProfile
+                    } = data.profile;
+                    await setDoc(doc(db, 'users', uid), safeProfile, { merge: true });
                 }
 
                 for (const patient of data.patients) {
@@ -729,6 +746,7 @@ const App = {
     },
 
     checkOnboarding() {
+        if (typeof Demo !== 'undefined' && Demo.isActive()) return;
         const user = Auth.getCurrentUser();
         if (!user) return;
 
@@ -784,35 +802,75 @@ const App = {
     },
 
     _lastErrorReport: 0,
+    _pendingPaymentId: null,
 
     handlePaymentCallback() {
         const params = new URLSearchParams(window.location.search);
+        const payment = params.get('payment');
         const status = params.get('status');
         const collectionStatus = params.get('collection_status');
-        const planId = params.get('plan_id');
-        const userId = params.get('user_id');
+        const paymentId = params.get('payment_id') || params.get('collection_id');
 
-        if (status === 'approved' || collectionStatus === 'approved') {
-            if (planId && userId) {
-                Billing.handlePaymentSuccess(planId, userId).then(() => {
-                    this.showToast('¡Pago aprobado! Tu plan ha sido activado.', 'success');
-                    window.history.replaceState({}, '', window.location.pathname);
-                    setTimeout(() => this.navigate('dashboard'), 1500);
-                });
-            } else {
-                this.showToast('¡Pago aprobado! Recargá la página para ver los cambios.', 'success');
-                window.history.replaceState({}, '', window.location.pathname);
-            }
-        } else if (status === 'failure' || collectionStatus === 'failure') {
+        if (!payment && !status && !collectionStatus && !paymentId) return;
+
+        window.history.replaceState({}, '', window.location.pathname);
+
+        if (payment === 'failure' || status === 'failure' || collectionStatus === 'failure' || status === 'rejected') {
             this.showToast('El pago no pudo procesarse. Intentá de nuevo.', 'warning');
-            window.history.replaceState({}, '', window.location.pathname);
-        } else if (status === 'pending' || collectionStatus === 'pending') {
+            return;
+        }
+
+        if (payment === 'pending' || status === 'pending' || collectionStatus === 'pending' || status === 'in_process') {
             this.showToast('Tu pago está siendo procesado. Te notificaremos cuando se acredite.', 'info');
-            window.history.replaceState({}, '', window.location.pathname);
+            return;
+        }
+
+        if (payment === 'success' || status === 'approved' || collectionStatus === 'approved') {
+            this._pendingPaymentId = paymentId || 'pending_sync';
+            if (window.firebaseAuth?.currentUser) {
+                this.processPendingPayment();
+            }
+        }
+    },
+
+    async processPendingPayment() {
+        if (!this._pendingPaymentId || !window.firebaseAuth?.currentUser) return;
+
+        const paymentId = this._pendingPaymentId;
+        this._pendingPaymentId = null;
+
+        if (paymentId === 'pending_sync') {
+            this.showToast('¡Pago recibido! Si no ves tu plan actualizado en unos segundos, recargá la página.', 'success');
+            return;
+        }
+
+        this.showToast('Verificando pago con Mercado Pago...', 'info');
+        const result = await Billing.verifyPayment(paymentId);
+
+        if (result && result.verified) {
+            const { doc, getDoc } = window.firebaseExports;
+            const uid = Auth.getUid();
+            if (uid) {
+                const snap = await getDoc(doc(window.firebaseDB, 'users', uid));
+                if (snap.exists()) {
+                    Auth._userProfile = { id: uid, ...snap.data() };
+                }
+            }
+            this.showToast('¡Pago aprobado! Tu plan ha sido activado.', 'success');
+            this.navigate('dashboard');
+        } else if (result && (result.status === 'pending' || result.status === 'in_process')) {
+            this.showToast('Tu pago está siendo procesado. Se activará automáticamente al acreditarse.', 'info');
+        } else {
+            this.showToast('Pago recibido. Si tu plan no se actualiza en unos segundos, recargá la página.', 'warning');
         }
     },
 
     async submitErrorReport() {
+        if (typeof Demo !== 'undefined' && Demo.isActive()) {
+            this.showToast('En Modo Demo no se envían reportes. ¡Gracias por probar!', 'info');
+            bootstrap.Modal.getInstance(document.getElementById('appModal'))?.hide();
+            return;
+        }
         const desc = document.getElementById('reportErrorDesc').value.trim();
         const expected = document.getElementById('reportErrorExpected').value.trim();
         const includeUrl = document.getElementById('reportErrorIncludeUrl').checked;

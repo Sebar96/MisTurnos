@@ -1,0 +1,177 @@
+[debug] [2026-12-06T00:14:27.964Z] ----------------------------------------------------------------------
+[debug] [2026-12-06T00:14:27.966Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\sebal\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy --only firestore:rules hosting
+[debug] [2026-12-06T00:14:27.967Z] CLI Version:   15.28.2
+[debug] [2026-12-06T00:14:27.967Z] Platform:      win32
+[debug] [2026-12-06T00:14:27.967Z] Node Version:  v24.18.0
+[debug] [2026-12-06T00:14:27.967Z] Detected Agent: antigravity
+[debug] [2026-12-06T00:14:27.967Z] Time:          Sat Dec 05 2026 21:14:27 GMT-0300 (hora estándar de Argentina)
+[debug] [2026-12-06T00:14:27.967Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-06T00:14:29.913Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-06T00:14:29.913Z] > authorizing via signed-in user (sebarusso96@gmail.com)
+[debug] [2026-12-06T00:14:29.914Z] [iam] checking project misturnos-23c46 for permissions ["datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-12-06T00:14:29.937Z] Checked if tokens are valid: false, expires at: 1796512562802
+[debug] [2026-12-06T00:14:29.937Z] Checked if tokens are valid: false, expires at: 1796512562802
+[debug] [2026-12-06T00:14:29.937Z] > refreshing access token with scopes: []
+[debug] [2026-12-06T00:14:29.939Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-12-06T00:14:29.939Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-06T00:14:30.069Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 200
+[debug] [2026-12-06T00:14:30.069Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-06T00:14:30.079Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/misturnos-23c46:testIamPermissions [none]
+[debug] [2026-12-06T00:14:30.079Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/misturnos-23c46:testIamPermissions  x-goog-user-project=misturnos-23c46
+[debug] [2026-12-06T00:14:30.079Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/misturnos-23c46:testIamPermissions {"permissions":["datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-06T00:14:30.964Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/misturnos-23c46:testIamPermissions 200
+[debug] [2026-12-06T00:14:30.964Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/misturnos-23c46:testIamPermissions {"permissions":["datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-06T00:14:30.964Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:30.964Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:30.964Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/misturnos-23c46 [none]
+[debug] [2026-12-06T00:14:31.358Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/misturnos-23c46 200
+[debug] [2026-12-06T00:14:31.359Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/misturnos-23c46 {"projectId":"misturnos-23c46","projectNumber":"661063082957","displayName":"MisTurnos","name":"projects/misturnos-23c46","resources":{"hostingSite":"misturnos-23c46"},"state":"ACTIVE","labels":{"firebase":"enabled"},"etag":"1_51135062-c9b5-4d42-9a36-1404495b22d2"}
+[info] 
+[info] === Deploying to 'misturnos-23c46'...
+[info] 
+[info] i  deploying firestore, hosting 
+[info] i  firestore: ensuring required API firestore.googleapis.com is enabled... 
+[info] i  firestore: ensuring required API firestore.googleapis.com is enabled... 
+[debug] [2026-12-06T00:14:31.365Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:31.365Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:31.365Z] >>> [apiv2][query] GET https://firestore.googleapis.com/v1/projects/misturnos-23c46/databases/(default) [none]
+[debug] [2026-12-06T00:14:31.785Z] <<< [apiv2][status] GET https://firestore.googleapis.com/v1/projects/misturnos-23c46/databases/(default) 200
+[debug] [2026-12-06T00:14:31.786Z] <<< [apiv2][body] GET https://firestore.googleapis.com/v1/projects/misturnos-23c46/databases/(default) {"name":"projects/misturnos-23c46/databases/(default)","uid":"989757ef-c05e-4610-995a-c930126fb95f","createTime":"2026-07-24T01:40:14.712180Z","updateTime":"2026-07-24T01:40:14.712180Z","locationId":"southamerica-east1","type":"FIRESTORE_NATIVE","concurrencyMode":"PESSIMISTIC","versionRetentionPeriod":"3600s","earliestVersionTime":"2026-12-05T23:14:32.558984Z","appEngineIntegrationMode":"DISABLED","keyPrefix":"i","pointInTimeRecoveryEnablement":"POINT_IN_TIME_RECOVERY_DISABLED","deleteProtectionState":"DELETE_PROTECTION_DISABLED","databaseEdition":"STANDARD","freeTier":true,"realtimeUpdatesMode":"REALTIME_UPDATES_MODE_ENABLED","etag":"IKOe2vK/vZgDMNWB4piG4pcD"}
+[info] i  cloud.firestore: checking firestore.rules for compilation errors... 
+[debug] [2026-12-06T00:14:31.786Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:31.786Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:31.786Z] >>> [apiv2][query] POST https://firebaserules.googleapis.com/v1/projects/misturnos-23c46:test [none]
+[debug] [2026-12-06T00:14:31.786Z] >>> [apiv2][body] POST https://firebaserules.googleapis.com/v1/projects/misturnos-23c46:test [omitted]
+[debug] [2026-12-06T00:14:32.972Z] <<< [apiv2][status] POST https://firebaserules.googleapis.com/v1/projects/misturnos-23c46:test 200
+[debug] [2026-12-06T00:14:32.972Z] <<< [apiv2][body] POST https://firebaserules.googleapis.com/v1/projects/misturnos-23c46:test {}
+[info] +  cloud.firestore: rules file firestore.rules compiled successfully 
+[debug] [2026-12-06T00:14:32.973Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:32.973Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:32.973Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/misturnos-23c46/sites/misturnos-23c46 [none]
+[debug] [2026-12-06T00:14:34.180Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/misturnos-23c46/sites/misturnos-23c46 200
+[debug] [2026-12-06T00:14:34.180Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/misturnos-23c46/sites/misturnos-23c46 {"name":"projects/misturnos-23c46/sites/misturnos-23c46","defaultUrl":"https://misturnos-23c46.web.app","type":"DEFAULT_SITE"}
+[debug] [2026-12-06T00:14:34.182Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:34.182Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:34.182Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/misturnos-23c46/versions [none]
+[debug] [2026-12-06T00:14:34.182Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/misturnos-23c46/versions {"status":"CREATED","labels":{"deployment-tool":"cli-firebase"}}
+[debug] [2026-12-06T00:14:34.834Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/misturnos-23c46/versions 200
+[debug] [2026-12-06T00:14:34.834Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/misturnos-23c46/versions {"name":"projects/661063082957/sites/misturnos-23c46/versions/50a91b10fce3d2ac","status":"CREATED","config":{},"labels":{"deployment-tool":"cli-firebase"}}
+[debug] [2026-12-06T00:14:34.834Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:34.835Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:34.837Z] >>> [apiv2][query] GET https://firebaserules.googleapis.com/v1/projects/misturnos-23c46/releases pageSize=10&pageToken=
+[debug] [2026-12-06T00:14:35.825Z] <<< [apiv2][status] GET https://firebaserules.googleapis.com/v1/projects/misturnos-23c46/releases 200
+[debug] [2026-12-06T00:14:35.825Z] <<< [apiv2][body] GET https://firebaserules.googleapis.com/v1/projects/misturnos-23c46/releases {"releases":[{"name":"projects/misturnos-23c46/releases/cloud.firestore","rulesetName":"projects/misturnos-23c46/rulesets/223e0e81-225d-41b4-b490-26fb3324a926","createTime":"2026-07-24T01:40:18.289166Z","updateTime":"2026-11-11T22:34:26.000025Z"}]}
+[debug] [2026-12-06T00:14:35.825Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:35.825Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:35.825Z] >>> [apiv2][query] GET https://firebaserules.googleapis.com/v1/projects/misturnos-23c46/rulesets/223e0e81-225d-41b4-b490-26fb3324a926 [none]
+[debug] [2026-12-06T00:14:36.934Z] <<< [apiv2][status] GET https://firebaserules.googleapis.com/v1/projects/misturnos-23c46/rulesets/223e0e81-225d-41b4-b490-26fb3324a926 200
+[debug] [2026-12-06T00:14:36.934Z] <<< [apiv2][body] GET https://firebaserules.googleapis.com/v1/projects/misturnos-23c46/rulesets/223e0e81-225d-41b4-b490-26fb3324a926 [omitted]
+[info] i  firestore: uploading rules firestore.rules... 
+[debug] [2026-12-06T00:14:36.935Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:36.935Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:36.935Z] >>> [apiv2][query] POST https://firebaserules.googleapis.com/v1/projects/misturnos-23c46/rulesets [none]
+[debug] [2026-12-06T00:14:36.935Z] >>> [apiv2][body] POST https://firebaserules.googleapis.com/v1/projects/misturnos-23c46/rulesets [omitted]
+[debug] [2026-12-06T00:14:38.020Z] <<< [apiv2][status] POST https://firebaserules.googleapis.com/v1/projects/misturnos-23c46/rulesets 200
+[debug] [2026-12-06T00:14:38.020Z] <<< [apiv2][body] POST https://firebaserules.googleapis.com/v1/projects/misturnos-23c46/rulesets {"name":"projects/misturnos-23c46/rulesets/665da5fa-7105-45a1-96f2-1b80e6a5af52","source":{"files":[{"content":"rules_version = '2';\r\nservice cloud.firestore {\r\n  match /databases/{database}/documents {\r\n\r\n    // Funciones auxiliares de autenticación y roles\r\n    function isAuthenticated() {\r\n      return request.auth != null;\r\n    }\r\n\r\n    function isOwner(userId) {\r\n      return isAuthenticated() && request.auth.uid == userId;\r\n    }\r\n\r\n    function isAdmin() {\r\n      return isAuthenticated() && request.auth.token.email == 'sebarusso96@gmail.com';\r\n    }\r\n\r\n    // Perfil de usuarios: cada usuario lee/edita su perfil; los campos de suscripción solo se modifican desde backend o Admin\r\n    match /users/{userId} {\r\n      allow read: if isOwner(userId) || isAdmin();\r\n      allow create: if isAdmin() || (\r\n        isOwner(userId)\r\n        && (\r\n          !('planId' in request.resource.data)\r\n          || (\r\n            request.resource.data.planId == 'basic'\r\n            && request.resource.data.planTrial == true\r\n            && request.resource.data.subscriptionStatus == 'active'\r\n          )\r\n        )\r\n      );\r\n      allow update: if isAdmin() || (\r\n        isOwner(userId)\r\n        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([\r\n          'planId', 'planTrial', 'planTrialExpiry', 'subscriptionStatus', 'paidAt', 'lastPaymentId'\r\n        ])\r\n      );\r\n      allow delete: if isAdmin();\r\n\r\n      // Pacientes: estrictamente privados para el profesional dueño (y lectura Admin para métricas)\r\n      match /patients/{patientId} {\r\n        allow read: if isOwner(userId) || isAdmin();\r\n        allow write: if isOwner(userId);\r\n      }\r\n\r\n      // Turnos: estrictamente privados para el profesional dueño (y lectura Admin para métricas)\r\n      match /appointments/{appointmentId} {\r\n        allow read: if isOwner(userId) || isAdmin();\r\n        allow write: if isOwner(userId);\r\n      }\r\n    }\r\n\r\n    // Errores: cualquier usuario autenticado puede registrar un error; solo Admin puede leerlos\r\n    match /errors/{errorId} {\r\n      allow read: if isAdmin();\r\n      allow write: if isAuthenticated();\r\n    }\r\n\r\n    // Registro de actividad: cualquier usuario autenticado puede registrar; solo Admin lee\r\n    match /activityLog/{logId} {\r\n      allow read: if isAdmin();\r\n      allow write: if isAuthenticated();\r\n    }\r\n\r\n    // Registros de pagos de Mercado Pago: escritos solo desde el backend (firebase-admin); lectura solo Admin\r\n    match /payments/{paymentId} {\r\n      allow read: if isAdmin();\r\n      allow write: if false;\r\n    }\r\n\r\n    // Chequeos del sistema: cualquier usuario autenticado puede registrar; solo Admin lee\r\n    match /systemChecks/{checkId} {\r\n      allow read: if isAdmin();\r\n      allow write: if isAuthenticated();\r\n    }\r\n  }\r\n}\r\n","name":"firestore.rules"}]},"createTime":"2026-12-06T00:14:38.716575Z","metadata":{"services":["cloud.firestore"]}}
+[debug] [2026-12-06T00:14:38.020Z] [rules] created ruleset projects/misturnos-23c46/rulesets/665da5fa-7105-45a1-96f2-1b80e6a5af52
+[info] i  hosting[misturnos-23c46]: beginning deploy... 
+[info] i  hosting[misturnos-23c46]: found 32 files in . 
+[debug] [2026-12-06T00:14:38.033Z] [hosting] uploading with 200 concurrency
+[debug] [2026-12-06T00:14:38.042Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.042Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.044Z] [hosting] hash cache [] stored for 32 files
+[debug] [2026-12-06T00:14:38.044Z] [hosting][hash queue][FINAL] {"max":6,"min":0,"avg":1.96875,"active":0,"complete":32,"success":32,"errored":0,"retried":0,"total":32,"elapsed":9}
+[debug] [2026-12-06T00:14:38.044Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/661063082957/sites/misturnos-23c46/versions/50a91b10fce3d2ac:populateFiles [none]
+[debug] [2026-12-06T00:14:38.044Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/661063082957/sites/misturnos-23c46/versions/50a91b10fce3d2ac:populateFiles {"files":{"/terms.html":"74598048a567cde276e684fb30aa2d2e653bec5c1dbf86f91cf4742eee655627","/RUNBOOK.md":"08bccc0f2b17a7989d0cb32c3c193d66903f5fbf9822db8d9b7cb1294f7e48fb","/README.md":"f3d4d73f8ca65ab877e78338c655fe854040607d1714b53580a3e789b4a13673","/PROJECT-INFO.md":"b3ec80a87f4ff5d48138e74fa5a37488c5f04d9935bf6bde6f1b7f8849c4a148","/privacy.html":"14bdc5dd3a1e77ddf6c35eec1440215c33cec732b0f87e7478e5f8575cb298de","/manifest.json":"db8b3cdb9368c6eaa50deaf56f2c4bcc6d4d44daab5f62a8cdd60320e81e75da","/jsconfig.json":"dc185ac28d54419943af417744de0c02fb9277bb655dba977e88051a3907c733","/generate-icons.js":"7601fbb436d4d65ced76d40178edee024e49c6ee6cefc2c69688e6d20662ba80","/js/tour.js":"d52dbc51d678b8d4f3af68e0d0bb179d4c307e684b7dc22ae6a57bbd1507fcf9","/js/monitor.js":"3479628bd2b3017868146ce9ccb394adc198b81592ba5b7b7200f70888b9f2d1","/js/messages.js":"34ad765fad94f005dab13d919e503cdbb6a8b744719af6fa3b39721ada31ceda","/js/admin.js":"986c539297b28db224051411f71fb0ff570eb2966503092899f29ca75cda34c9","/img/logo-misturnos.svg":"b89bbdeec69cecf07983b9d0760efe923b5a4a405b6e0b3ae99ee38b6f41eba3","/img/icon.svg":"f562726da5104729bc0bf4648d9e0d0c0bf5014916972fab97ba0fc03233fa00","/img/icon-512x512.png":"66b7e86698fd339a8303de5e8d4ac5a75aa0bc94129cf4d93b5ed7fcb98de02e","/img/icon-192x192.png":"26c87e6e0eb880140fa932d3c11b1cfdfb528674aa90ee6006291d151fc68547","/css/styles.css":"ee6b7f5cf9264e73cdb3505fd61e549d1c838e122084e0e53c2b80fbdc78ef2f","/css/landing.css":"4e1811bfafa9effe632f067e9090ad80755bac4303203c726b697b3a2701e973","/.vscode/settings.json":"6fe473bd7e2c20733ab576e386e76a508f29277028ae245a9431d70152ee6d31","/sw.js":"9ec7736fbf6c4709065e5420c362bd91387892f371a9ac904175961754ca2f74","/firestore.rules":"160e12979479aca2f15e569f2e052807dcb8c765f23d3a8e279e32209d7637fa","/landing.html":"71f4ff38bca21ff9588e14feae041c9929ee40355f04b0a6386b26aca21ef3cb","/js/demo.js":"dee8db208a7b822e1c483b9b34c4ad61e181d0887d735a4f9825bea0a40bfdcb","/CHANGELOG.md":"8776fae3ffa8cdd36dbfd87975a6c2b80173895e37a99dd29b88a6123fc59ac7","/js/profile.js":"46de57038ed37ef495b12497f30a8db5ff4f1fe069b4b410520533d8821588db","/js/billing.js":"8a808571cb3d67b76543828c399c473af07965e49f15e23eb6765f77d83aba3b","/js/auth.js":"6b5cb43ce4f2f3361fb3a2d759a577f5c4ef133932e0c083add7c890baade182","/js/i18n.js":"b0cfb0febca515312c3124dd6b6c1d796b908b94bf745de7c46cc1205e3abdb5","/js/patients.js":"0574035e33cb614a16cabc6468fa3a30cb804341ac8b5bee2503a5866689ac88","/index.html":"fced6dbef99189ee9e415c399c546d008e8c7c987bcb48a3638ecf0785c1e19d","/js/appointments.js":"d880aed8fca4a5d50fd3a56fc3bcf493bbd9cbdaafd9c328f60a2e49ba623f43","/js/app.js":"d59687dae78f72834e5852446d764ade95aa947a92bc12dea22b4c6116a37ef4"}}
+[debug] [2026-12-06T00:14:38.416Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/661063082957/sites/misturnos-23c46/versions/50a91b10fce3d2ac:populateFiles 200
+[debug] [2026-12-06T00:14:38.416Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/661063082957/sites/misturnos-23c46/versions/50a91b10fce3d2ac:populateFiles {"uploadRequiredHashes":["46de57038ed37ef495b12497f30a8db5ff4f1fe069b4b410520533d8821588db","8a808571cb3d67b76543828c399c473af07965e49f15e23eb6765f77d83aba3b","160e12979479aca2f15e569f2e052807dcb8c765f23d3a8e279e32209d7637fa","9ec7736fbf6c4709065e5420c362bd91387892f371a9ac904175961754ca2f74","b0cfb0febca515312c3124dd6b6c1d796b908b94bf745de7c46cc1205e3abdb5","8776fae3ffa8cdd36dbfd87975a6c2b80173895e37a99dd29b88a6123fc59ac7","dee8db208a7b822e1c483b9b34c4ad61e181d0887d735a4f9825bea0a40bfdcb","71f4ff38bca21ff9588e14feae041c9929ee40355f04b0a6386b26aca21ef3cb","d880aed8fca4a5d50fd3a56fc3bcf493bbd9cbdaafd9c328f60a2e49ba623f43","d59687dae78f72834e5852446d764ade95aa947a92bc12dea22b4c6116a37ef4","6b5cb43ce4f2f3361fb3a2d759a577f5c4ef133932e0c083add7c890baade182","0574035e33cb614a16cabc6468fa3a30cb804341ac8b5bee2503a5866689ac88","fced6dbef99189ee9e415c399c546d008e8c7c987bcb48a3638ecf0785c1e19d"],"uploadUrl":"https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files"}
+[debug] [2026-12-06T00:14:38.417Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.417Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.417Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.417Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.417Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.417Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.417Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.417Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.417Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.417Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.417Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.417Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:38.418Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/46de57038ed37ef495b12497f30a8db5ff4f1fe069b4b410520533d8821588db [none]
+[debug] [2026-12-06T00:14:38.418Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/46de57038ed37ef495b12497f30a8db5ff4f1fe069b4b410520533d8821588db [stream]
+[debug] [2026-12-06T00:14:38.418Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/8a808571cb3d67b76543828c399c473af07965e49f15e23eb6765f77d83aba3b [none]
+[debug] [2026-12-06T00:14:38.418Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/8a808571cb3d67b76543828c399c473af07965e49f15e23eb6765f77d83aba3b [stream]
+[debug] [2026-12-06T00:14:38.419Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/160e12979479aca2f15e569f2e052807dcb8c765f23d3a8e279e32209d7637fa [none]
+[debug] [2026-12-06T00:14:38.419Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/160e12979479aca2f15e569f2e052807dcb8c765f23d3a8e279e32209d7637fa [stream]
+[debug] [2026-12-06T00:14:38.419Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/9ec7736fbf6c4709065e5420c362bd91387892f371a9ac904175961754ca2f74 [none]
+[debug] [2026-12-06T00:14:38.419Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/9ec7736fbf6c4709065e5420c362bd91387892f371a9ac904175961754ca2f74 [stream]
+[debug] [2026-12-06T00:14:38.419Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/b0cfb0febca515312c3124dd6b6c1d796b908b94bf745de7c46cc1205e3abdb5 [none]
+[debug] [2026-12-06T00:14:38.419Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/b0cfb0febca515312c3124dd6b6c1d796b908b94bf745de7c46cc1205e3abdb5 [stream]
+[debug] [2026-12-06T00:14:38.419Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/8776fae3ffa8cdd36dbfd87975a6c2b80173895e37a99dd29b88a6123fc59ac7 [none]
+[debug] [2026-12-06T00:14:38.419Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/8776fae3ffa8cdd36dbfd87975a6c2b80173895e37a99dd29b88a6123fc59ac7 [stream]
+[debug] [2026-12-06T00:14:38.419Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/dee8db208a7b822e1c483b9b34c4ad61e181d0887d735a4f9825bea0a40bfdcb [none]
+[debug] [2026-12-06T00:14:38.419Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/dee8db208a7b822e1c483b9b34c4ad61e181d0887d735a4f9825bea0a40bfdcb [stream]
+[debug] [2026-12-06T00:14:38.419Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/71f4ff38bca21ff9588e14feae041c9929ee40355f04b0a6386b26aca21ef3cb [none]
+[debug] [2026-12-06T00:14:38.420Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/71f4ff38bca21ff9588e14feae041c9929ee40355f04b0a6386b26aca21ef3cb [stream]
+[debug] [2026-12-06T00:14:38.420Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/d880aed8fca4a5d50fd3a56fc3bcf493bbd9cbdaafd9c328f60a2e49ba623f43 [none]
+[debug] [2026-12-06T00:14:38.420Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/d880aed8fca4a5d50fd3a56fc3bcf493bbd9cbdaafd9c328f60a2e49ba623f43 [stream]
+[debug] [2026-12-06T00:14:38.420Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/d59687dae78f72834e5852446d764ade95aa947a92bc12dea22b4c6116a37ef4 [none]
+[debug] [2026-12-06T00:14:38.420Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/d59687dae78f72834e5852446d764ade95aa947a92bc12dea22b4c6116a37ef4 [stream]
+[debug] [2026-12-06T00:14:38.420Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/6b5cb43ce4f2f3361fb3a2d759a577f5c4ef133932e0c083add7c890baade182 [none]
+[debug] [2026-12-06T00:14:38.420Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/6b5cb43ce4f2f3361fb3a2d759a577f5c4ef133932e0c083add7c890baade182 [stream]
+[debug] [2026-12-06T00:14:38.420Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/0574035e33cb614a16cabc6468fa3a30cb804341ac8b5bee2503a5866689ac88 [none]
+[debug] [2026-12-06T00:14:38.421Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/0574035e33cb614a16cabc6468fa3a30cb804341ac8b5bee2503a5866689ac88 [stream]
+[debug] [2026-12-06T00:14:38.421Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/fced6dbef99189ee9e415c399c546d008e8c7c987bcb48a3638ecf0785c1e19d [none]
+[debug] [2026-12-06T00:14:38.421Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/fced6dbef99189ee9e415c399c546d008e8c7c987bcb48a3638ecf0785c1e19d [stream]
+[debug] [2026-12-06T00:14:38.425Z] [hosting][populate queue][FINAL] {"max":376,"min":376,"avg":376,"active":0,"complete":1,"success":1,"errored":0,"retried":0,"total":1,"elapsed":383}
+[debug] [2026-12-06T00:14:38.425Z] [hosting] uploads queued: 13
+[debug] [2026-12-06T00:14:39.663Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/71f4ff38bca21ff9588e14feae041c9929ee40355f04b0a6386b26aca21ef3cb 200
+[debug] [2026-12-06T00:14:39.664Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/71f4ff38bca21ff9588e14feae041c9929ee40355f04b0a6386b26aca21ef3cb [stream]
+[debug] [2026-12-06T00:14:39.696Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/0574035e33cb614a16cabc6468fa3a30cb804341ac8b5bee2503a5866689ac88 200
+[debug] [2026-12-06T00:14:39.696Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/0574035e33cb614a16cabc6468fa3a30cb804341ac8b5bee2503a5866689ac88 [stream]
+[debug] [2026-12-06T00:14:39.697Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/8776fae3ffa8cdd36dbfd87975a6c2b80173895e37a99dd29b88a6123fc59ac7 200
+[debug] [2026-12-06T00:14:39.697Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/8776fae3ffa8cdd36dbfd87975a6c2b80173895e37a99dd29b88a6123fc59ac7 [stream]
+[debug] [2026-12-06T00:14:39.701Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/160e12979479aca2f15e569f2e052807dcb8c765f23d3a8e279e32209d7637fa 200
+[debug] [2026-12-06T00:14:39.702Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/160e12979479aca2f15e569f2e052807dcb8c765f23d3a8e279e32209d7637fa [stream]
+[debug] [2026-12-06T00:14:39.714Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/6b5cb43ce4f2f3361fb3a2d759a577f5c4ef133932e0c083add7c890baade182 200
+[debug] [2026-12-06T00:14:39.714Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/6b5cb43ce4f2f3361fb3a2d759a577f5c4ef133932e0c083add7c890baade182 [stream]
+[debug] [2026-12-06T00:14:39.741Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/d59687dae78f72834e5852446d764ade95aa947a92bc12dea22b4c6116a37ef4 200
+[debug] [2026-12-06T00:14:39.741Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/d59687dae78f72834e5852446d764ade95aa947a92bc12dea22b4c6116a37ef4 [stream]
+[debug] [2026-12-06T00:14:39.768Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/9ec7736fbf6c4709065e5420c362bd91387892f371a9ac904175961754ca2f74 200
+[debug] [2026-12-06T00:14:39.768Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/9ec7736fbf6c4709065e5420c362bd91387892f371a9ac904175961754ca2f74 [stream]
+[debug] [2026-12-06T00:14:39.775Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/fced6dbef99189ee9e415c399c546d008e8c7c987bcb48a3638ecf0785c1e19d 200
+[debug] [2026-12-06T00:14:39.775Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/fced6dbef99189ee9e415c399c546d008e8c7c987bcb48a3638ecf0785c1e19d [stream]
+[debug] [2026-12-06T00:14:39.780Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/dee8db208a7b822e1c483b9b34c4ad61e181d0887d735a4f9825bea0a40bfdcb 200
+[debug] [2026-12-06T00:14:39.780Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/dee8db208a7b822e1c483b9b34c4ad61e181d0887d735a4f9825bea0a40bfdcb [stream]
+[debug] [2026-12-06T00:14:39.821Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/b0cfb0febca515312c3124dd6b6c1d796b908b94bf745de7c46cc1205e3abdb5 200
+[debug] [2026-12-06T00:14:39.821Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/b0cfb0febca515312c3124dd6b6c1d796b908b94bf745de7c46cc1205e3abdb5 [stream]
+[debug] [2026-12-06T00:14:39.839Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/8a808571cb3d67b76543828c399c473af07965e49f15e23eb6765f77d83aba3b 200
+[debug] [2026-12-06T00:14:39.840Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/8a808571cb3d67b76543828c399c473af07965e49f15e23eb6765f77d83aba3b [stream]
+[debug] [2026-12-06T00:14:39.866Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/d880aed8fca4a5d50fd3a56fc3bcf493bbd9cbdaafd9c328f60a2e49ba623f43 200
+[debug] [2026-12-06T00:14:39.866Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/d880aed8fca4a5d50fd3a56fc3bcf493bbd9cbdaafd9c328f60a2e49ba623f43 [stream]
+[debug] [2026-12-06T00:14:39.989Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/46de57038ed37ef495b12497f30a8db5ff4f1fe069b4b410520533d8821588db 200
+[debug] [2026-12-06T00:14:39.989Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/misturnos-23c46/versions/50a91b10fce3d2ac/files/46de57038ed37ef495b12497f30a8db5ff4f1fe069b4b410520533d8821588db [stream]
+[debug] [2026-12-06T00:14:39.989Z] [hosting][upload queue][FINAL] {"max":1572,"min":1246,"avg":1355.8461538461538,"active":0,"complete":13,"success":13,"errored":0,"retried":0,"total":13,"elapsed":1572}
+[info] i  hosting: upload complete 
+[info] +  hosting[misturnos-23c46]: file upload complete 
+[debug] [2026-12-06T00:14:39.989Z] [hosting] deploy completed after 1968ms
+[debug] [2026-12-06T00:14:39.990Z] [rules] releasing cloud.firestore with ruleset projects/misturnos-23c46/rulesets/665da5fa-7105-45a1-96f2-1b80e6a5af52
+[debug] [2026-12-06T00:14:39.990Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:39.990Z] Checked if tokens are valid: true, expires at: 1796519669069
+[debug] [2026-12-06T00:14:39.990Z] >>> [apiv2][query] PATCH https://firebaserules.googleapis.com/v1/projects/misturnos-23c46/releases/cloud.firestore [none]
+[debug] [2026-12-06T00:14:39.990Z] >>> [apiv2][body] PATCH https://firebaserules.googleapis.com/v1/projects/misturnos-23c46/releases/cloud.firestore {"release":{"name":"projects/misturnos-23c46/releases/cloud.firestore","rulesetName":"projects/misturnos-23c46/rulesets/665da5fa-7105-45a1-96f2-1b80e6a5af52"}}

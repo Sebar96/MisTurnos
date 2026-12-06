@@ -12,6 +12,10 @@ const Patients = {
     _perPage: 20,
 
     async needsMedicalData() {
+        if (typeof Demo !== 'undefined' && Demo.isActive()) {
+            const p = Demo.getProfile();
+            return Boolean(p && p.needsMedicalData === true);
+        }
         const uid = Auth.getUid();
         if (!uid) return false;
         const { doc, getDoc } = window.firebaseExports;
@@ -25,6 +29,9 @@ const Patients = {
     },
 
     async getAll() {
+        if (typeof Demo !== 'undefined' && Demo.isActive()) {
+            return Demo.getPatients();
+        }
         const uid = Auth.getUid();
         if (!uid) return [];
 
@@ -384,6 +391,16 @@ const Patients = {
         }
 
         try {
+            if (typeof Demo !== 'undefined' && Demo.isActive()) {
+                Demo.savePatient(patientId, data);
+                App.showToast(patientId ? 'Paciente actualizado (Demo)' : 'Paciente creado (Demo)', 'success');
+                const modalEl = document.getElementById('appModal');
+                const modalInst = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                modalInst.hide();
+                this.render();
+                return;
+            }
+
             if (patientId) {
                 await setDoc(doc(db, 'users', uid, 'patients', patientId), {
                     ...data,
@@ -435,6 +452,20 @@ const Patients = {
         }
 
         try {
+            if (typeof Demo !== 'undefined' && Demo.isActive()) {
+                const created = Demo.savePatient(null, {
+                    name: name,
+                    phone: phone,
+                    email: '',
+                    insurance: '',
+                    status: 'active',
+                    reason: ''
+                });
+                App.showToast(`${name} creado (Demo)`, 'success');
+                if (typeof callback === 'function') callback(created.id);
+                return;
+            }
+
             const docRef = await addDoc(collection(db, 'users', uid, 'patients'), {
                 name: name,
                 phone: phone,
@@ -470,6 +501,13 @@ const Patients = {
         const newStatus = patient.status === 'active' ? 'inactive' : 'active';
 
         try {
+            if (typeof Demo !== 'undefined' && Demo.isActive()) {
+                Demo.savePatient(patientId, { status: newStatus });
+                App.showToast(`${patient.name} ahora está ${newStatus === 'active' ? 'activo' : 'inactivo'} (Demo)`, 'info');
+                this.render();
+                return;
+            }
+
             await setDoc(doc(db, 'users', uid, 'patients', patientId), {
                 status: newStatus,
                 updatedAt: new Date().toISOString()
@@ -496,6 +534,13 @@ const Patients = {
         const uid = Auth.getUid();
 
         try {
+            if (typeof Demo !== 'undefined' && Demo.isActive()) {
+                Demo.deletePatient(patientId);
+                App.showToast(`${patientName} eliminado (Demo)`, 'success');
+                this.render();
+                return;
+            }
+
             await deleteDoc(doc(db, 'users', uid, 'patients', patientId));
             Cache.invalidate(`patients_${uid}`);
             App.showToast(`${patientName} eliminado`, 'success');

@@ -15,10 +15,27 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.token.email == 'sebarusso96@gmail.com';
     }
 
-    // Perfil de usuarios: cada usuario lee/edita el suyo; Admin puede leer para listado en panel
+    // Perfil de usuarios: cada usuario lee/edita su perfil; los campos de suscripción solo se modifican desde backend o Admin
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId);
+      allow create: if isAdmin() || (
+        isOwner(userId)
+        && (
+          !('planId' in request.resource.data)
+          || (
+            request.resource.data.planId == 'basic'
+            && request.resource.data.planTrial == true
+            && request.resource.data.subscriptionStatus == 'active'
+          )
+        )
+      );
+      allow update: if isAdmin() || (
+        isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'planId', 'planTrial', 'planTrialExpiry', 'subscriptionStatus', 'paidAt', 'lastPaymentId'
+        ])
+      );
+      allow delete: if isAdmin();
 
       // Pacientes: estrictamente privados para el profesional dueño (y lectura Admin para métricas)
       match /patients/{patientId} {
@@ -43,6 +60,12 @@ service cloud.firestore {
     match /activityLog/{logId} {
       allow read: if isAdmin();
       allow write: if isAuthenticated();
+    }
+
+    // Registros de pagos de Mercado Pago: escritos solo desde el backend (firebase-admin); lectura solo Admin
+    match /payments/{paymentId} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     // Chequeos del sistema: cualquier usuario autenticado puede registrar; solo Admin lee

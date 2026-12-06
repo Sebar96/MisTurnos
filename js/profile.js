@@ -16,8 +16,13 @@ const Profile = {
         const db = window.firebaseDB;
 
         try {
-            const docSnap = await getDoc(doc(db, 'users', uid));
-            const profile = docSnap.exists() ? docSnap.data() : {};
+            let profile = {};
+            if (typeof Demo !== 'undefined' && Demo.isActive()) {
+                profile = Demo.getProfile() || {};
+            } else {
+                const docSnap = await getDoc(doc(db, 'users', uid));
+                profile = docSnap.exists() ? docSnap.data() : {};
+            }
 
             const user = Auth.getCurrentUser();
             if (!user) return;
@@ -91,6 +96,19 @@ const Profile = {
         };
 
         try {
+            if (typeof Demo !== 'undefined' && Demo.isActive()) {
+                const updated = Demo.updateProfile(profile);
+                if (Auth.getCurrentUser() && updated) {
+                    Object.assign(Auth.getCurrentUser(), updated);
+                }
+                document.getElementById('navUserName').textContent = profile.name;
+                document.getElementById('profileNameDisplay').textContent = profile.name;
+                document.getElementById('profileSpecialtyDisplay').textContent = profile.specialty;
+                this.updateMapPreview(profile.mapUrl);
+                App.showToast('Perfil actualizado en Modo Demo', 'success');
+                return;
+            }
+
             const userRef = doc(db, 'users', uid);
             const userSnap = await getDoc(userRef);
             if (userSnap.exists() && userSnap.data().photo) {
@@ -157,6 +175,13 @@ const Profile = {
                 const uid = Auth.getUid();
 
                 try {
+                    if (typeof Demo !== 'undefined' && Demo.isActive()) {
+                        Demo.updateProfile({ photo: resized });
+                        document.getElementById('profilePhotoPreview').src = resized;
+                        App.showToast('Foto actualizada en Modo Demo', 'success');
+                        return;
+                    }
+
                     await setDoc(doc(db, 'users', uid), {
                         photo: resized
                     }, { merge: true });

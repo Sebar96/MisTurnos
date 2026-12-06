@@ -40,6 +40,12 @@ const I18n = {
             'login.confirmPassword': 'Confirmar contraseña',
             'login.createAccount': 'Crear Cuenta',
             'login.termsNote': 'Al registrarte aceptás nuestros <a href="terms.html" class="text-decoration-none">Términos y Condiciones</a> y <a href="privacy.html" class="text-decoration-none">Política de Privacidad</a>.',
+            'login.demo': 'Probar Demo interactiva',
+            'login.demoHint': 'Explorá pacientes, turnos y WhatsApp sin registrarte',
+            'demo.bannerTitle': 'Modo Demo:',
+            'demo.bannerText': 'Estás probando con datos de ejemplo (no se guardan en la nube).',
+            'demo.createAccount': 'Crear cuenta gratis',
+            'demo.exit': 'Salir',
 
             // Dashboard
             'dash.greeting': 'Hola,',
@@ -134,6 +140,7 @@ const I18n = {
             'hero.title2': 'sin complicaciones.',
             'hero.subtitle': 'Organizá pacientes, turnos y recordatorios en un solo lugar. Dejá de perder tiempo con libretas y planillas de Google.',
             'hero.cta': 'Empezá gratis',
+            'hero.demo': 'Probar Demo',
             'hero.how': '¿Cómo funciona?',
             'hero.trial': 'Prueba gratuita de 30 días. Sin tarjeta de crédito.',
             'steps.title': 'En 3 pasos',
@@ -222,6 +229,12 @@ const I18n = {
             'login.confirmPassword': 'Confirm password',
             'login.createAccount': 'Create Account',
             'login.termsNote': 'By registering you accept our <a href="terms.html" class="text-decoration-none">Terms and Conditions</a> and <a href="privacy.html" class="text-decoration-none">Privacy Policy</a>.',
+            'login.demo': 'Try interactive Demo',
+            'login.demoHint': 'Explore patients, appointments & WhatsApp without signing up',
+            'demo.bannerTitle': 'Demo Mode:',
+            'demo.bannerText': 'You are testing with sample data (not saved to the cloud).',
+            'demo.createAccount': 'Create free account',
+            'demo.exit': 'Exit',
 
             // Dashboard
             'dash.greeting': 'Hello,',
@@ -315,6 +328,7 @@ const I18n = {
             'hero.title2': 'without complications.',
             'hero.subtitle': 'Organize patients, appointments and reminders in one place. Stop wasting time with notebooks and Google Calendar.',
             'hero.cta': 'Start for free',
+            'hero.demo': 'Try Demo',
             'hero.how': 'How does it work?',
             'hero.trial': '30-day free trial. No credit card required.',
             'steps.title': 'In 3 steps',
