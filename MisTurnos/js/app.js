@@ -70,6 +70,8 @@ const App = {
                     Appointments._wizard.selectedPatientId = null;
                     Appointments._wizard.appointmentId = null;
                     Appointments._wizard.reschedule = false;
+                    Appointments._wizard.prefillDate = null;
+                    Appointments._wizard.prefillTime = null;
                 }
             });
         }
@@ -77,7 +79,7 @@ const App = {
         console.log('[App] MisTurnos listo.');
     },
 
-    APP_VERSION: '2.2.0',
+    APP_VERSION: '2.3.0',
 
     _deferredInstallPrompt: null,
 
@@ -172,7 +174,7 @@ const App = {
 
     registerServiceWorker() {
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=2.2.0', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw.js?v=2.3.0', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[App] Service Worker registrado:', reg.scope);
 
                 // Detectar actualizaciones
@@ -392,12 +394,15 @@ const App = {
             container.innerHTML = todayAppts.map((appt) => {
                 const patient = patients.find((p) => p.id === appt.patientId);
                 const patientName = patient ? patient.name : 'Paciente eliminado';
+                const dur = Appointments.getApptDuration(appt);
+                const endTime = Appointments.getEndTime(appt.time, dur);
                 return `
                     <div class="list-group-item appointment-item status-${appt.status}">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <span class="badge bg-primary">Hoy</span>
                                 <span class="fw-bold ms-1">${appt.time}</span>
+                                <small class="text-muted">– ${endTime}</small>
                                 <span class="ms-2">${patientName}</span>
                             </div>
                             <span class="badge badge-status badge-${appt.status}">

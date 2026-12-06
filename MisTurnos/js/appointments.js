@@ -10,6 +10,138 @@ const Appointments = {
 
     _currentPage: 1,
     _perPage: 20,
+    _viewMode: 'list',
+    _selectedDate: null,
+    _weekStart: null,
+
+    getDefaultDuration() {
+        const user = Auth.getCurrentUser() || {};
+        const dur = parseInt(user.defaultDuration, 10);
+        return (!isNaN(dur) && dur >= 5 && dur <= 480) ? dur : 30;
+    },
+
+    getApptDuration(appt) {
+        const dur = parseInt(appt && appt.duration, 10);
+        return (!isNaN(dur) && dur >= 5 && dur <= 480) ? dur : this.getDefaultDuration();
+    },
+
+    timeToMinutes(timeStr) {
+        if (!timeStr || !timeStr.includes(':')) return NaN;
+        const [h, m] = timeStr.split(':').map(Number);
+        if (isNaN(h) || isNaN(m)) return NaN;
+        return h * 60 + m;
+    },
+
+    minutesToTime(totalMin) {
+        const clamped = Math.max(0, Math.min(1439, Math.round(totalMin)));
+        const h = String(Math.floor(clamped / 60)).padStart(2, '0');
+        const m = String(clamped % 60).padStart(2, '0');
+        return `${h}:${m}`;
+    },
+
+    getEndTime(timeStr, durationMin) {
+        const start = this.timeToMinutes(timeStr);
+        if (isNaN(start)) return '';
+        return this.minutesToTime(start + durationMin);
+    },
+
+    getWorkSchedule() {
+        const user = Auth.getCurrentUser() || {};
+        return {
+            workStart: user.workStart || '08:00',
+            workEnd: user.workEnd || '20:00',
+            workDays: Array.isArray(user.workDays) ? user.workDays.map(Number) : [1, 2, 3, 4, 5]
+        };
+    },
+
+    findOverlap(date, time, durationMin, appointments, ignoreAppointmentId) {
+        const startA = this.timeToMinutes(time);
+        if (isNaN(startA)) return null;
+        const endA = startA + durationMin;
+
+        return appointments.find((a) => {
+            if (a.date !== date || a.status === 'cancelled' || a.id === ignoreAppointmentId) {
+                return false;
+            }
+            const startB = this.timeToMinutes(a.time);
+            if (isNaN(startB)) return false;
+            const endB = startB + this.getApptDuration(a);
+            return startA < endB && startB < endA;
+        }) || null;
+    },
+
+    getScheduleWarning(date, time, durationMin) {
+        if (!date || !time) return '';
+        const { workStart, workEnd, workDays } = this.getWorkSchedule();
+        const dayOfWeek = new Date(date + 'T12:00:00').getDay();
+        const reasons = [];
+
+        if (!workDays.includes(dayOfWeek)) {
+            reasons.push('día no habitual de atención');
+        }
+        const startMin = this.timeToMinutes(time);
+        const endMin = startMin + durationMin;
+        const wsMin = this.timeToMinutes(workStart);
+        const weMin = this.timeToMinutes(workEnd);
+        if (!isNaN(startMin) && !isNaN(wsMin) && !isNaN(weMin)) {
+            if (startMin < wsMin || endMin > weMin) {
+                reasons.push(`fuera de tu horario (${workStart} a ${workEnd})`);
+            }
+        }
+        return reasons.length > 0 ? `Nota: ${reasons.join(' y ')}. Podés agendarlo igual si es una excepción.` : '';
+    },
+
+    _getWeekMonday(dateStr) {
+        const base = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
+        const day = base.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        base.setDate(base.getDate() + diff);
+        return App.formatDate(base);
+    },
+
+    _addDays(dateStr, days) {
+        const d = new Date(dateStr + 'T12:00:00');
+        d.setDate(d.getDate() + days);
+        return App.formatDate(d);
+    },
+
+    setView(mode) {
+        this._viewMode = mode;
+        document.querySelectorAll('[data-appt-view]').forEach((btn) => {
+            btn.classList.toggle('active', btn.getAttribute('data-appt-view') === mode);
+        });
+        const filtersCard = document.getElementById('appointmentsFiltersCard');
+        if (filtersCard) {
+            filtersCard.classList.toggle('d-none', mode !== 'list');
+        }
+        if (mode === 'day' && !this._selectedDate) {
+            this._selectedDate = App.formatDate(new Date());
+        }
+        if (mode === 'week' && !this._weekStart) {
+            this._weekStart = this._getWeekMonday(App.formatDate(new Date()));
+        }
+        this.render();
+    },
+
+    shiftDay(deltaDays) {
+        if (deltaDays === 0) {
+            this._selectedDate = App.formatDate(new Date());
+        } else {
+            const current = this._selectedDate || App.formatDate(new Date());
+            this._selectedDate = this._addDays(current, deltaDays);
+        }
+        this.render();
+    },
+
+    shiftWeek(deltaWeeks) {
+        if (deltaWeeks === 0) {
+            this._weekStart = this._getWeekMonday(App.formatDate(new Date()));
+        } else {
+            const current = this._weekStart || this._getWeekMonday(App.formatDate(new Date()));
+            this._weekStart = this._addDays(current, deltaWeeks * 7);
+        }
+        this.render();
+    },
 
     async getAll() {
         if (typeof Demo !== 'undefined' && Demo.isActive()) {
@@ -44,10 +176,21 @@ const Appointments = {
         const container = document.getElementById('appointmentsList');
         App.showSkeleton(container, 'list');
 
-        let appointments = await this.getAll();
+        const allAppointments = await this.getAll();
         const patients = await Patients.getAll();
 
-        appointments = this.applyFilters(appointments);
+        this._allPatients = patients;
+
+        if (this._viewMode === 'day') {
+            this.renderDayView(allAppointments, patients);
+            return;
+        }
+        if (this._viewMode === 'week') {
+            this.renderWeekView(allAppointments, patients);
+            return;
+        }
+
+        let appointments = this.applyFilters(allAppointments);
 
         if (appointments.length === 0) {
             container.innerHTML = `
@@ -68,9 +211,182 @@ const Appointments = {
         });
 
         this._allAppointments = appointments;
-        this._allPatients = patients;
         this._currentPage = 1;
         this.renderPage();
+    },
+
+    renderDayView(allAppointments, patients) {
+        const container = document.getElementById('appointmentsList');
+        const dateStr = this._selectedDate || App.formatDate(new Date());
+        this._selectedDate = dateStr;
+
+        const todayStr = App.formatDate(new Date());
+        const isToday = dateStr === todayStr;
+        const { workStart, workEnd, workDays } = this.getWorkSchedule();
+        const defaultDur = this.getDefaultDuration();
+        const dayOfWeek = new Date(dateStr + 'T12:00:00').getDay();
+        const isWorkDay = workDays.includes(dayOfWeek);
+
+        const dayAppts = allAppointments
+            .filter((a) => a.date === dateStr && a.status !== 'cancelled')
+            .sort((a, b) => a.time.localeCompare(b.time));
+
+        const startMin = this.timeToMinutes(workStart);
+        const endMin = this.timeToMinutes(workEnd);
+        const step = Math.max(15, defaultDur);
+        const slots = [];
+        for (let t = startMin; t < endMin; t += step) {
+            slots.push({ start: t, end: Math.min(t + step, endMin), time: this.minutesToTime(t) });
+        }
+
+        const renderedIds = new Set();
+
+        let html = `
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2 py-2">
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-secondary" onclick="Appointments.shiftDay(-1)" title="Día anterior"><i class="bi bi-chevron-left"></i></button>
+                        <button class="btn btn-outline-primary" onclick="Appointments.shiftDay(0)">Hoy</button>
+                        <button class="btn btn-outline-secondary" onclick="Appointments.shiftDay(1)" title="Día siguiente"><i class="bi bi-chevron-right"></i></button>
+                    </div>
+                    <div class="text-center">
+                        <strong class="text-capitalize">${App.getDayOfWeek(dateStr)}</strong> · ${App.formatDateHuman(dateStr)}
+                        ${isToday ? '<span class="badge bg-primary ms-1">HOY</span>' : ''}
+                        ${!isWorkDay ? '<span class="badge bg-secondary ms-1">Día no laboral</span>' : ''}
+                    </div>
+                    <small class="text-muted"><i class="bi bi-clock me-1"></i>Bloques de ${defaultDur} min (${workStart}–${workEnd})</small>
+                </div>
+            </div>
+            <div class="day-schedule">`;
+
+        const renderApptBlock = (appt) => {
+            renderedIds.add(appt.id);
+            const patient = patients.find((p) => p.id === appt.patientId);
+            const patientName = App.escapeHtml(patient ? patient.name : 'Paciente eliminado');
+            const dur = this.getApptDuration(appt);
+            const endTime = this.getEndTime(appt.time, dur);
+            const apptIdAttr = App.escapeAttr(appt.id);
+            const canOperate = appt.status === 'scheduled' || appt.status === 'confirmed';
+
+            return `
+                <div class="day-appt-card status-${appt.status}">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                        <div>
+                            <div class="fw-bold">${appt.time} – ${endTime} <span class="badge bg-light text-dark border ms-1">${dur} min</span>
+                                ${appt.modality === 'online' ? '<span class="badge bg-info bg-opacity-10 text-info ms-1"><i class="bi bi-camera-video me-1"></i>Online</span>' : ''}
+                            </div>
+                            <div class="fw-semibold mt-1"><i class="bi bi-person me-1"></i>${patientName}</div>
+                            ${appt.reason ? `<small class="text-muted">${App.escapeHtml(appt.reason)}</small>` : ''}
+                        </div>
+                        <div class="d-flex align-items-center gap-1 flex-wrap">
+                            <span class="badge badge-status badge-${appt.status} me-1">${this.getStatusLabel(appt.status)}</span>
+                            ${patient && patient.phone ? `<button class="btn btn-outline-success btn-sm" title="WhatsApp" onclick="Messages.showModal('${apptIdAttr}')"><i class="bi bi-whatsapp"></i></button>` : ''}
+                            ${appt.status === 'scheduled' ? `<button class="btn btn-outline-success btn-sm" title="Confirmar" onclick="Appointments.changeStatus('${apptIdAttr}', 'confirmed')"><i class="bi bi-check-lg"></i></button>` : ''}
+                            <button class="btn btn-outline-secondary btn-sm" title="Editar" onclick="Appointments.showModal('${apptIdAttr}')"><i class="bi bi-pencil"></i></button>
+                            ${canOperate ? `<button class="btn btn-outline-danger btn-sm" title="Cancelar" onclick="Appointments.cancel('${apptIdAttr}')"><i class="bi bi-x-lg"></i></button>` : ''}
+                        </div>
+                    </div>
+                </div>`;
+        };
+
+        slots.forEach((slot) => {
+            const overlapping = dayAppts.filter((a) => {
+                const s = this.timeToMinutes(a.time);
+                const e = s + this.getApptDuration(a);
+                return s < slot.end && slot.start < e;
+            });
+            const startingHere = overlapping.filter((a) => !renderedIds.has(a.id));
+
+            html += `
+                <div class="day-slot-row">
+                    <div class="day-slot-time">${slot.time}</div>
+                    <div class="day-slot-content">`;
+
+            if (startingHere.length > 0) {
+                html += startingHere.map(renderApptBlock).join('');
+            } else if (overlapping.length > 0) {
+                html += `<div class="day-slot-occupied text-muted small"><i class="bi bi-arrow-up-short me-1"></i>Ocupado (en curso)</div>`;
+            } else {
+                html += `
+                    <button type="button" class="day-slot-free" onclick="Appointments.showModal(null, null, false, { date: '${dateStr}', time: '${slot.time}' })">
+                        <span>Disponible</span>
+                        <span class="text-primary fw-semibold"><i class="bi bi-plus-circle me-1"></i>Agendar</span>
+                    </button>`;
+            }
+
+            html += `</div></div>`;
+        });
+
+        const extraAppts = dayAppts.filter((a) => !renderedIds.has(a.id));
+        if (extraAppts.length > 0) {
+            html += `<div class="mt-3"><small class="text-muted fw-semibold d-block mb-2">Fuera de horario habitual:</small>${extraAppts.map(renderApptBlock).join('')}</div>`;
+        }
+
+        html += `</div>`;
+        container.innerHTML = html;
+    },
+
+    renderWeekView(allAppointments, patients) {
+        const container = document.getElementById('appointmentsList');
+        const weekStart = this._weekStart || this._getWeekMonday(App.formatDate(new Date()));
+        this._weekStart = weekStart;
+        const weekEnd = this._addDays(weekStart, 6);
+        const todayStr = App.formatDate(new Date());
+        const { workDays } = this.getWorkSchedule();
+
+        let html = `
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2 py-2">
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-secondary" onclick="Appointments.shiftWeek(-1)" title="Semana anterior"><i class="bi bi-chevron-left"></i></button>
+                        <button class="btn btn-outline-primary" onclick="Appointments.shiftWeek(0)">Esta semana</button>
+                        <button class="btn btn-outline-secondary" onclick="Appointments.shiftWeek(1)" title="Semana siguiente"><i class="bi bi-chevron-right"></i></button>
+                    </div>
+                    <strong>${App.formatDateShort(weekStart)} – ${App.formatDateShort(weekEnd)}</strong>
+                    <small class="text-muted">Tocá un turno para editar o + para agendar</small>
+                </div>
+            </div>
+            <div class="week-grid">`;
+
+        for (let i = 0; i < 7; i++) {
+            const dayStr = this._addDays(weekStart, i);
+            const isToday = dayStr === todayStr;
+            const dayOfWeek = new Date(dayStr + 'T12:00:00').getDay();
+            const isWorkDay = workDays.includes(dayOfWeek);
+
+            const dayAppts = allAppointments
+                .filter((a) => a.date === dayStr && a.status !== 'cancelled')
+                .sort((a, b) => a.time.localeCompare(b.time));
+
+            html += `
+                <div class="week-day-col ${isToday ? 'is-today' : ''} ${!isWorkDay ? 'is-offday' : ''}">
+                    <div class="week-day-header">
+                        <div>
+                            <div class="small text-uppercase fw-bold ${isToday ? 'text-primary' : 'text-muted'}">${App.getDayOfWeek(dayStr).slice(0, 3)}</div>
+                            <div class="fw-semibold">${App.formatDateShort(dayStr)}</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" title="Agendar este día"
+                                onclick="Appointments.showModal(null, null, false, { date: '${dayStr}' })">
+                            <i class="bi bi-plus"></i>
+                        </button>
+                    </div>
+                    <div class="week-day-body">
+                        ${dayAppts.length === 0 ? `<div class="text-muted small text-center py-3 opacity-75">Sin turnos</div>` : dayAppts.map((a) => {
+                            const patient = patients.find((p) => p.id === a.patientId);
+                            const dur = this.getApptDuration(a);
+                            const endTime = this.getEndTime(a.time, dur);
+                            return `
+                                <div class="week-appt-chip status-${a.status}" onclick="Appointments.showModal('${App.escapeAttr(a.id)}')">
+                                    <div class="fw-bold small">${a.time}–${endTime}</div>
+                                    <div class="text-truncate small">${App.escapeHtml(patient ? patient.name : 'Paciente')}</div>
+                                </div>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+        }
+
+        html += `</div>`;
+        container.innerHTML = html;
     },
 
     renderPage() {
@@ -97,6 +413,9 @@ const Appointments = {
 
             const canOperate = appt.status === 'scheduled' || appt.status === 'confirmed';
 
+            const dur = this.getApptDuration(appt);
+            const endTime = this.getEndTime(appt.time, dur);
+
             return `
                 <div class="list-group-item appointment-item status-${appt.status}">
                     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
@@ -106,6 +425,7 @@ const Appointments = {
                                     ${isToday ? 'HOY' : App.formatDateShort(appt.date)}
                                 </span>
                                 <span class="fw-bold fs-5">${appt.time}</span>
+                                <small class="text-muted">– ${endTime} (${dur} min)</small>
                                 <small class="text-muted">${App.getDayOfWeek(appt.date)}</small>
                                 ${appt.modality === 'online' ? `
                                     <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 ms-1">
@@ -261,10 +581,12 @@ const Appointments = {
         selectedPatientId: null,
         appointmentId: null,
         reschedule: false,
+        prefillDate: null,
+        prefillTime: null,
         modal: null
     },
 
-    async showModal(appointmentId = null, preselectedPatientId = null, reschedule = false) {
+    async showModal(appointmentId = null, preselectedPatientId = null, reschedule = false, prefill = null) {
         const isEditing = appointmentId !== null;
         const appointment = isEditing ? await this.getById(appointmentId) : null;
 
@@ -287,6 +609,8 @@ const Appointments = {
             selectedPatientId: selectedPatientId,
             appointmentId: appointmentId,
             reschedule: reschedule,
+            prefillDate: prefill && prefill.date ? prefill.date : null,
+            prefillTime: prefill && prefill.time ? prefill.time : null,
             modal: null
         };
 
@@ -478,8 +802,10 @@ const Appointments = {
         const reschedule = this._wizard.reschedule;
 
         const now = new Date();
-        const defaultDate = appointment ? appointment.date : App.formatDate(now);
-        const defaultTime = appointment ? appointment.time : String(now.getHours() + 1).padStart(2, '0') + ':00';
+        const defaultDate = appointment ? appointment.date : (this._wizard.prefillDate || App.formatDate(now));
+        const defaultTime = appointment ? appointment.time : (this._wizard.prefillTime || String(Math.min(23, now.getHours() + 1)).padStart(2, '0') + ':00');
+        const defaultDuration = appointment ? this.getApptDuration(appointment) : this.getDefaultDuration();
+        const scheduleWarning = this.getScheduleWarning(defaultDate, defaultTime, defaultDuration);
 
         const currentUser = Auth.getCurrentUser() || {};
         const allowsOnline = currentUser.allowsOnline === true;
@@ -511,17 +837,29 @@ const Appointments = {
 
             <form id="appointmentForm" onsubmit="Appointments.saveFromForm(event, '${this._wizard.appointmentId || ''}', ${reschedule})">
                 <div class="row g-3">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label fw-semibold">
                             <i class="bi bi-calendar3 me-1"></i>Fecha *
                         </label>
-                        <input type="date" class="form-control form-control-lg" id="aDate" required value="${defaultDate}">
+                        <input type="date" class="form-control form-control-lg" id="aDate" required value="${defaultDate}" onchange="Appointments.updateScheduleWarning()">
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label fw-semibold">
                             <i class="bi bi-clock me-1"></i>Hora *
                         </label>
-                        <input type="time" class="form-control form-control-lg" id="aTime" required value="${defaultTime}">
+                        <input type="time" class="form-control form-control-lg" id="aTime" required value="${defaultTime}" onchange="Appointments.updateScheduleWarning()">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-hourglass-split me-1"></i>Duración (min) *
+                        </label>
+                        <input type="number" class="form-control form-control-lg" id="aDuration" min="5" max="480" step="5" required value="${defaultDuration}" oninput="Appointments.updateScheduleWarning()">
+                        <div class="d-flex flex-wrap gap-1 mt-1">
+                            ${[15, 30, 45, 60, 90].map((m) => `<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="Appointments.setDurationPreset(${m})">${m}m</button>`).join('')}
+                        </div>
+                    </div>
+                    <div class="col-12 ${scheduleWarning ? '' : 'd-none'}" id="aScheduleWarning">
+                        <div class="alert alert-warning py-2 px-3 small mb-0"><i class="bi bi-info-circle me-1"></i><span id="aScheduleWarningText">${scheduleWarning}</span></div>
                     </div>
                     ${isEditing ? `
                         <div class="col-md-6">
@@ -578,6 +916,27 @@ const Appointments = {
             </button>`;
     },
 
+    setDurationPreset(minutes) {
+        const input = document.getElementById('aDuration');
+        if (input) {
+            input.value = minutes;
+            this.updateScheduleWarning();
+        }
+    },
+
+    updateScheduleWarning() {
+        const date = document.getElementById('aDate')?.value;
+        const time = document.getElementById('aTime')?.value;
+        const duration = parseInt(document.getElementById('aDuration')?.value, 10) || this.getDefaultDuration();
+        const box = document.getElementById('aScheduleWarning');
+        const textEl = document.getElementById('aScheduleWarningText');
+        if (!box || !textEl) return;
+
+        const msg = this.getScheduleWarning(date, time, duration);
+        textEl.textContent = msg;
+        box.classList.toggle('d-none', !msg);
+    },
+
     async saveFromForm(event, appointmentId, reschedule) {
         event.preventDefault();
 
@@ -587,10 +946,13 @@ const Appointments = {
         const db = window.firebaseDB;
         const uid = Auth.getUid();
 
+        const durationVal = parseInt(document.getElementById('aDuration')?.value, 10) || this.getDefaultDuration();
+
         const data = {
             patientId: this._wizard.selectedPatientId,
             date: document.getElementById('aDate').value,
             time: document.getElementById('aTime').value,
+            duration: Math.max(5, Math.min(480, durationVal)),
             reason: App.sanitize(document.getElementById('aReason').value.trim()),
             notes: App.sanitize(document.getElementById('aNotes').value.trim())
         };
@@ -613,17 +975,13 @@ const Appointments = {
         }
 
         const appointments = await this.getAll();
-        const conflict = appointments.find((a) =>
-            a.date === data.date &&
-            a.time === data.time &&
-            a.status !== 'cancelled' &&
-            a.id !== appointmentId
-        );
+        const conflict = this.findOverlap(data.date, data.time, data.duration, appointments, appointmentId);
 
         if (conflict) {
             const patient = await Patients.getById(conflict.patientId);
+            const conflictEnd = this.getEndTime(conflict.time, this.getApptDuration(conflict));
             App.showToast(
-                `Ya hay un turno a las ${data.time} el ${App.formatDateHuman(data.date)}${patient ? ' con ' + patient.name : ''}`,
+                `Se superpone con el turno de ${patient ? patient.name : 'otro paciente'} (${conflict.time}–${conflictEnd}) el ${App.formatDateHuman(data.date)}`,
                 'warning'
             );
             return;

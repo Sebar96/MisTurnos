@@ -18,7 +18,7 @@ El repositorio Git principal (`origin: Sebar96/MisTurnos`) vive en la raíz `App
 
 ```
 AppAgenda/
-├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.2.0)
+├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.3.0)
 │   ├── index.html                       <- SPA principal (Dashboard, Pacientes, Turnos, Perfil)
 │   ├── admin.html                       <- Panel de control y métricas del administrador
 │   ├── landing.html                     <- Landing page comercial
@@ -56,19 +56,21 @@ AppAgenda/
 ### Último Checkpoint (2026-12-05)
 - **Ruta real del proyecto:** `C:\Users\sebal\OneDrive\Desktop\Proyectos y Cursos\AppAgenda` (app en `MisTurnos/`).
 - **Backend Mercado Pago:** `C:\Users\sebal\OneDrive\Desktop\Proyectos y Cursos\MisTurnos-API` (repo `Sebar96/MisTurnos-api`, commit `d568313` desplegado en Vercel `https://mis-turnos-api.vercel.app`).
-- **Versión en producción:** `v2.2.0` (`sw.js` `misturnos-v18`).
-- **Firebase Hosting + Firestore Rules:** https://misturnos-23c46.web.app (actualizado a `v2.2.0` con reglas de suscripción blindadas).
-- **GitHub Pages (espejo):** https://sebar96.github.io/MisTurnos/ (actualizado a `v2.2.0`).
+- **Versión en producción:** `v2.3.0` (`sw.js` `misturnos-v19`).
+- **Firebase Hosting + Firestore Rules:** https://misturnos-23c46.web.app (actualizado a `v2.3.0`).
+- **GitHub Pages (espejo):** https://sebar96.github.io/MisTurnos/ (actualizado a `v2.3.0`).
 - **Regla de continuidad:** `AGENTS.md` en la raíz del proyecto.
 - **Qué se terminó en esta sesión:**
-  - Blindaje completo de Mercado Pago (backend `MisTurnos-API` con `firebase-admin`, precios en servidor, `verify-payment`, `webhook.js`, + frontend + `firestore.rules`).
-  - Modo Demo interactivo sin registro (`js/demo.js`) accesible desde login y `landing.html?demo=1`.
-  - Asistente de instalación PWA (`v2.1.9`) y guías de acceso para clientes/amigos.
+  - Blindaje completo de Mercado Pago (backend `MisTurnos-API` + frontend + `firestore.rules`).
+  - Modo Demo interactivo sin registro (`js/demo.js`, `?demo=1`).
+  - Duración personalizable y horarios de atención por usuario (`profile.js`), duración individual por turno, detección real de solapamientos por rango horario y vistas **Lista / Día / Semana** (`appointments.js`, `styles.css`).
 - **Próximos pasos pendientes:**
-  - Validar en producción un checkout real de prueba en Mercado Pago y recopilar feedback de amigos sobre la Demo y prioridades del roadmap (Bloque B: duración de turnos, vista semanal y caja básica).
+  - Validar un checkout real de prueba en Mercado Pago y recopilar feedback de amigos sobre la Demo y la nueva agenda Día/Semana.
+  - Siguientes mejoras sugeridas: Nivel 1 (modal de recordatorios de mañana compatible con iOS/Android + dirección/mapa en WhatsApp) y Nivel 2 (Caja básica por turno: arancel/seña/estado de pago y notas de evolución).
   - Ver sección *Tareas Pendientes en Desarrollo* (Notificaciones Push / FCM y sincronización offline con IndexedDB).
 
 ### Tareas Completadas Recientemente:
+- [x] **Duración Personalizable, Solapamientos y Vista Día/Semana (v2.3.0 - 2026-12-05):** Cada usuario configura su duración habitual (incluyendo personalizada), días y horario de atención; cada turno admite duración propia, detecta choques por rango horario y se visualiza en Lista, Día o Semana.
 - [x] **Seguridad Mercado Pago + Modo Demo (v2.2.0 - 2026-12-05):** Backend `MisTurnos-API` (`d568313`), verificación de pagos en servidor, `firestore.rules` blindadas y Modo Demo sin registro en memoria.
 - [x] **Asistente de Instalación PWA y Landing Polish (v2.1.9 - 2026-12-05):** Botón de instalación en 1 toque (`beforeinstallprompt`) + guía Safari iOS en login y menú de usuario, y corrección de textos en `landing.html` e `i18n.js`.
 - [x] **Preferencias de la Práctica (v2.1.8 - 2026-11-12):** Configuración por profesional (Turno/Sesión/Consulta, tono formal/cercano en WhatsApp, switch de consultas online con Google Meet/Zoom). 100% retrocompatible para Bárbara (odontología).

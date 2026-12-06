@@ -16,7 +16,7 @@
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Nuestros estilos custom -->
-    <link href="css/styles.css?v=4" rel="stylesheet">
+    <link href="css/styles.css?v=5" rel="stylesheet">
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="img/icon.svg">
     <!-- Manifest para PWA -->
@@ -432,18 +432,31 @@
         <section id="page-appointments" class="page-section d-none">
             <div class="container-fluid px-3 px-md-4 pt-5 mt-4">
                 <!-- Encabezado -->
-                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                     <div>
                         <h2 class="fw-bold mb-1"><i class="bi bi-calendar-event me-2"></i><span data-i18n="appointments.title">Turnos</span></h2>
                         <p class="text-muted mb-0" data-i18n="appointments.subtitle">Administrá tu agenda</p>
                     </div>
-                    <button class="btn btn-primary" onclick="Appointments.showModal()">
-                        <i class="bi bi-plus-circle me-2"></i><span data-i18n="dash.newAppointment">Nuevo Turno</span>
-                    </button>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <div class="btn-group" role="group" aria-label="Vista de agenda">
+                            <button type="button" class="btn btn-outline-primary active" data-appt-view="list" onclick="Appointments.setView('list')">
+                                <i class="bi bi-list-ul me-1"></i>Lista
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" data-appt-view="day" onclick="Appointments.setView('day')">
+                                <i class="bi bi-calendar-day me-1"></i>Día
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" data-appt-view="week" onclick="Appointments.setView('week')">
+                                <i class="bi bi-calendar-week me-1"></i>Semana
+                            </button>
+                        </div>
+                        <button class="btn btn-primary" onclick="Appointments.showModal()">
+                            <i class="bi bi-plus-circle me-2"></i><span data-i18n="dash.newAppointment">Nuevo Turno</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Filtros de turnos -->
-                <div class="card border-0 shadow-sm mb-4">
+                <!-- Filtros de turnos (vista Lista) -->
+                <div id="appointmentsFiltersCard" class="card border-0 shadow-sm mb-4">
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-md-3">
@@ -582,6 +595,73 @@
                                             <label class="form-label fw-semibold"><i class="bi bi-camera-video me-1"></i>Enlace habitual de videollamada (opcional)</label>
                                             <input type="url" class="form-control" id="profileOnlineLink" placeholder="https://meet.google.com/abc-defg-hij">
                                             <small class="text-muted">Se precargará automáticamente al agendar una sesión online.</small>
+                                        </div>
+                                        <div class="col-12 pt-2 border-top">
+                                            <h6 class="fw-semibold mb-2"><i class="bi bi-clock me-1 text-primary"></i>Duración y Horarios de Atención</h6>
+                                            <div class="row g-3">
+                                                <div class="col-md-4">
+                                                    <label class="form-label fw-semibold">Duración habitual por cita</label>
+                                                    <select class="form-select" id="profileDefaultDuration" onchange="Profile.toggleCustomDuration()">
+                                                        <option value="15">15 minutos</option>
+                                                        <option value="20">20 minutos</option>
+                                                        <option value="30" selected>30 minutos</option>
+                                                        <option value="40">40 minutos</option>
+                                                        <option value="45">45 minutos</option>
+                                                        <option value="50">50 minutos</option>
+                                                        <option value="60">60 minutos (1 hora)</option>
+                                                        <option value="90">90 minutos</option>
+                                                        <option value="120">120 minutos (2 horas)</option>
+                                                        <option value="custom">Personalizada...</option>
+                                                    </select>
+                                                    <div id="profileCustomDurationContainer" class="input-group mt-2 d-none">
+                                                        <input type="number" class="form-control" id="profileCustomDuration" min="5" max="480" step="5" placeholder="Ej: 35">
+                                                        <span class="input-group-text">min</span>
+                                                    </div>
+                                                    <small class="text-muted">Podés cambiarla en cada turno puntual.</small>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label fw-semibold">Hora de inicio</label>
+                                                    <input type="time" class="form-control" id="profileWorkStart" value="08:00">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label fw-semibold">Hora de cierre</label>
+                                                    <input type="time" class="form-control" id="profileWorkEnd" value="20:00">
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label fw-semibold d-block mb-2">Días habituales de atención</label>
+                                                    <div class="d-flex flex-wrap gap-2">
+                                                        <div class="form-check form-check-inline m-0">
+                                                            <input class="btn-check" type="checkbox" name="profileWorkDay" id="workDay1" value="1" checked>
+                                                            <label class="btn btn-outline-secondary btn-sm" for="workDay1">Lun</label>
+                                                        </div>
+                                                        <div class="form-check form-check-inline m-0">
+                                                            <input class="btn-check" type="checkbox" name="profileWorkDay" id="workDay2" value="2" checked>
+                                                            <label class="btn btn-outline-secondary btn-sm" for="workDay2">Mar</label>
+                                                        </div>
+                                                        <div class="form-check form-check-inline m-0">
+                                                            <input class="btn-check" type="checkbox" name="profileWorkDay" id="workDay3" value="3" checked>
+                                                            <label class="btn btn-outline-secondary btn-sm" for="workDay3">Mié</label>
+                                                        </div>
+                                                        <div class="form-check form-check-inline m-0">
+                                                            <input class="btn-check" type="checkbox" name="profileWorkDay" id="workDay4" value="4" checked>
+                                                            <label class="btn btn-outline-secondary btn-sm" for="workDay4">Jue</label>
+                                                        </div>
+                                                        <div class="form-check form-check-inline m-0">
+                                                            <input class="btn-check" type="checkbox" name="profileWorkDay" id="workDay5" value="5" checked>
+                                                            <label class="btn btn-outline-secondary btn-sm" for="workDay5">Vie</label>
+                                                        </div>
+                                                        <div class="form-check form-check-inline m-0">
+                                                            <input class="btn-check" type="checkbox" name="profileWorkDay" id="workDay6" value="6">
+                                                            <label class="btn btn-outline-secondary btn-sm" for="workDay6">Sáb</label>
+                                                        </div>
+                                                        <div class="form-check form-check-inline m-0">
+                                                            <input class="btn-check" type="checkbox" name="profileWorkDay" id="workDay0" value="0">
+                                                            <label class="btn btn-outline-secondary btn-sm" for="workDay0">Dom</label>
+                                                        </div>
+                                                    </div>
+                                                    <small class="text-muted d-block mt-1">Organiza tu calendario visual Día/Semana (podés agendar excepciones igual).</small>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div class="col-12 pt-2 border-top">
                                             <div class="form-check form-switch">
@@ -819,7 +899,7 @@
 
     <!-- Footer -->
     <footer id="appFooter" class="text-center text-muted py-3 border-top d-none" style="border-color: var(--border-color) !important; background-color: var(--bg-body);">
-        <small>© 2026 Sebastián Russo · MisTurnos <span id="appVersion" class="badge bg-primary ms-1">v2.2.0</span> · 
+        <small>© 2026 Sebastián Russo · MisTurnos <span id="appVersion" class="badge bg-primary ms-1">v2.3.0</span> · 
             <a href="terms.html" class="text-decoration-none"><span data-i18n="footer.terms">Términos</span></a> · 
             <a href="privacy.html" class="text-decoration-none"><span data-i18n="footer.privacy">Privacidad</span></a>
         </small>
@@ -906,12 +986,12 @@
     <!-- Nuestros scripts (el orden importa) -->
     <script src="js/i18n.js?v=5"></script>
     <script src="js/tour.js?v=1"></script>
-    <script src="js/demo.js?v=1"></script>
-    <script src="js/app.js?v=15"></script>
+    <script src="js/demo.js?v=2"></script>
+    <script src="js/app.js?v=16"></script>
     <script src="js/auth.js?v=7"></script>
     <script src="js/patients.js?v=9"></script>
-    <script src="js/appointments.js?v=8"></script>
-    <script src="js/profile.js?v=10"></script>
+    <script src="js/appointments.js?v=9"></script>
+    <script src="js/profile.js?v=11"></script>
     <script src="js/messages.js?v=2"></script>
     <script src="js/monitor.js?v=3"></script>
     <script src="js/billing.js?v=10"></script>

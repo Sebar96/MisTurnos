@@ -1,5 +1,16 @@
 # CHANGELOG — MisTurnos
 
+## v2.3.0 - 2026-12-05 - sw v19
+- feat: Duración y horarios configurables por profesional (`profile.js`, `index.html`):
+  - Nueva sección **"Duración y Horarios de Atención"** en Mi Perfil → Preferencias de la Práctica.
+  - Duración habitual por cita (`15` a `120` min o valor numérico personalizado `5`–`480` min), horario de inicio/cierre y días habituales de atención.
+- feat: Duración por turno, detección real de solapamientos y agenda visual Día / Semana (`appointments.js`, `styles.css`, `app.js`, `demo.js`):
+  - Cada turno permite ajustar su duración individual (con accesos rápidos `15m / 30m / 45m / 60m / 90m` o cualquier valor en minutos) y muestra su rango horario (`HH:MM – HH:MM`).
+  - Detección de superposición por rango horario completo (`findOverlap`) en lugar de comparar solo la hora exacta de inicio.
+  - Selector de vista **Lista / Día / Semana** en Turnos, con franjas horarias disponibles clicables para agendar directo en la fecha/hora elegida y navegación rápida (`◀ Hoy ▶` / `◀ Semana ▶`).
+  - Aviso no bloqueante si un turno se agenda fuera de los días u horarios habituales configurados.
+- chore: bump a `APP_VERSION 2.3.0`, `sw.js` `misturnos-v19` y assets actualizados en `index.html`.
+
 ## v2.2.0 - 2026-12-05 - sw v18
 - sec: Blindaje completo del circuito de pagos con Mercado Pago (`MisTurnos-API` + `MisTurnos`):
   - `MisTurnos-API`: agregado `firebase-admin` a `package.json`, precios fijos en servidor (`lib/config.js`), validación de Firebase ID Token (`lib/firebase.js`), `back_urls` con query params según origen permitido, `notification_url` al webhook, validación de monto/moneda en `webhook.js` y nuevo endpoint `POST /api/verify-payment`.
