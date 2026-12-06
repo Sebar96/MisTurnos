@@ -79,18 +79,20 @@ const Billing = {
                     planId: data.planId || 'basic',
                     trial: data.planTrial || false,
                     trialExpiry: data.planTrialExpiry || null,
+                    courtesy: data.isCourtesy === true,
                     subscriptionStatus: data.subscriptionStatus || 'active'
                 };
             }
-            return { planId: 'basic', trial: false, subscriptionStatus: 'active' };
+            return { planId: 'basic', trial: false, courtesy: false, subscriptionStatus: 'active' };
         } catch (err) {
             console.error('[Billing] Error getting plan:', err);
-            return { planId: 'basic', trial: false, subscriptionStatus: 'active' };
+            return { planId: 'basic', trial: false, courtesy: false, subscriptionStatus: 'active' };
         }
     },
 
     async isTrialExpired(userId) {
         const plan = await this.getCurrentPlan(userId);
+        if (plan.courtesy) return false;
         if (!plan.trial || !plan.trialExpiry) return false;
         return new Date() > new Date(plan.trialExpiry);
     },
@@ -98,7 +100,7 @@ const Billing = {
     async canAddPatient(userId) {
         const plan = await this.getCurrentPlan(userId);
 
-        if (plan.trial && plan.trialExpiry) {
+        if (!plan.courtesy && plan.trial && plan.trialExpiry) {
             if (new Date() > new Date(plan.trialExpiry)) {
                 return false;
             }
@@ -210,7 +212,13 @@ const Billing = {
             const patientsText = maxPatients === -1 ? 'Ilimitados' : `${patientCount} / ${maxPatients}`;
 
             let trialInfo = '';
-            if (currentPlan.trial && currentPlan.trialExpiry) {
+            if (currentPlan.courtesy) {
+                trialInfo = `
+                    <div class="alert alert-success mb-3">
+                        <i class="bi bi-gift me-2"></i>
+                        <strong>Acceso de cortesía activo:</strong> tu plan ${planDetails ? planDetails.name : 'Básico'} no tiene vencimiento.
+                    </div>`;
+            } else if (currentPlan.trial && currentPlan.trialExpiry) {
                 const expiry = new Date(currentPlan.trialExpiry);
                 const now = new Date();
                 const daysLeft = Math.ceil((expiry - now) / (1000 * 60 * 60 * 24));

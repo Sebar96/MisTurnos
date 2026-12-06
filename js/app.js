@@ -79,7 +79,7 @@ const App = {
         console.log('[App] MisTurnos listo.');
     },
 
-    APP_VERSION: '2.3.1',
+    APP_VERSION: '2.3.2',
 
     _deferredInstallPrompt: null,
 
@@ -174,7 +174,7 @@ const App = {
 
     registerServiceWorker() {
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=2.3.1', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw.js?v=2.3.2', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[App] Service Worker registrado:', reg.scope);
 
                 // Detectar actualizaciones
@@ -523,7 +523,7 @@ const App = {
                 if (data.profile) {
                     const {
                         planId, planTrial, planTrialExpiry,
-                        subscriptionStatus, paidAt, lastPaymentId,
+                        subscriptionStatus, paidAt, lastPaymentId, isCourtesy,
                         ...safeProfile
                     } = data.profile;
                     await setDoc(doc(db, 'users', uid), safeProfile, { merge: true });
