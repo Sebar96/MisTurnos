@@ -59,6 +59,15 @@ const Billing = {
     },
 
     async getCurrentPlan(userId) {
+        if (typeof Demo !== 'undefined' && Demo.isActive()) {
+            const p = Demo.getProfile() || {};
+            return {
+                planId: p.planId || 'professional',
+                trial: p.planTrial !== false,
+                trialExpiry: p.planTrialExpiry || null,
+                subscriptionStatus: p.subscriptionStatus || 'active'
+            };
+        }
         const { doc, getDoc } = window.firebaseExports;
         const db = window.firebaseDB;
 
@@ -99,6 +108,9 @@ const Billing = {
         if (!planDetails) return false;
         if (planDetails.maxPatients === -1) return true;
 
+        if (typeof Demo !== 'undefined' && Demo.isActive()) {
+            return Demo.getPatients().length;
+        }
         const { collection, getDocs } = window.firebaseExports;
         const db = window.firebaseDB;
 
@@ -111,6 +123,9 @@ const Billing = {
     },
 
     async getPatientCount(userId) {
+        if (typeof Demo !== 'undefined' && Demo.isActive()) {
+            return Demo.getPatients().length;
+        }
         const { collection, getDocs } = window.firebaseExports;
         const db = window.firebaseDB;
 
@@ -268,27 +283,33 @@ const Billing = {
     },
 
     async selectPlan(planId) {
+        if (typeof Demo !== 'undefined' && Demo.isActive()) {
+            App.showToast('Estás en Modo Demo. Creá tu cuenta gratis para suscribirte a un plan.', 'info');
+            return;
+        }
         const user = Auth.getCurrentUser();
-        if (!user) return;
+        const firebaseUser = window.firebaseAuth?.currentUser;
+        if (!user || !firebaseUser) {
+            App.showToast('Iniciá sesión para elegir un plan', 'warning');
+            return;
+        }
 
         const plan = this.plans[planId];
         if (!plan) return;
 
-        const uid = Auth.getUid();
-        const email = user.email || '';
-
         try {
             App.showToast('Redirigiendo a Mercado Pago...', 'info');
+            const idToken = await firebaseUser.getIdToken();
 
             const response = await fetch(`${this.API_URL}/create-checkout`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${idToken}`
+                },
                 body: JSON.stringify({
                     planId: planId,
-                    planName: plan.name,
-                    price: plan.price,
-                    userId: uid,
-                    userEmail: email
+                    returnUrl: window.location.origin + window.location.pathname
                 })
             });
 
@@ -297,7 +318,7 @@ const Billing = {
             if (data.init_point) {
                 window.location.href = data.init_point;
             } else {
-                App.showToast('Error al crear el checkout', 'danger');
+                App.showToast(data.error || 'Error al crear el checkout', 'danger');
             }
         } catch (err) {
             console.error('[Billing] Error creating checkout:', err);
@@ -305,23 +326,27 @@ const Billing = {
         }
     },
 
-    async handlePaymentSuccess(planId, userId) {
-        const { doc, setDoc } = window.firebaseExports;
-        const db = window.firebaseDB;
+    async verifyPayment(paymentId) {
+        const firebaseUser = window.firebaseAuth?.currentUser;
+        if (!firebaseUser || !paymentId) {
+            return { verified: false, reason: 'missing_auth_or_payment' };
+        }
 
         try {
-            await setDoc(doc(db, 'users', userId), {
-                planId: planId,
-                planTrial: false,
-                planTrialExpiry: null,
-                subscriptionStatus: 'active',
-                paidAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString()
-            }, { merge: true });
+            const idToken = await firebaseUser.getIdToken();
+            const response = await fetch(`${this.API_URL}/verify-payment`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${idToken}`
+                },
+                body: JSON.stringify({ paymentId: String(paymentId) })
+            });
 
-            console.log('[Billing] Plan updated after payment:', planId);
+            return await response.json();
         } catch (err) {
-            console.error('[Billing] Error updating plan:', err);
+            console.error('[Billing] Error verifying payment:', err);
+            return { verified: false, reason: 'network_error' };
         }
     }
 };

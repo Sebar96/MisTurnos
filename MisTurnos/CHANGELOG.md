@@ -1,5 +1,16 @@
 # CHANGELOG — MisTurnos
 
+## v2.2.0 - 2026-12-05 - sw v18
+- sec: Blindaje completo del circuito de pagos con Mercado Pago (`MisTurnos-API` + `MisTurnos`):
+  - `MisTurnos-API`: agregado `firebase-admin` a `package.json`, precios fijos en servidor (`lib/config.js`), validación de Firebase ID Token (`lib/firebase.js`), `back_urls` con query params según origen permitido, `notification_url` al webhook, validación de monto/moneda en `webhook.js` y nuevo endpoint `POST /api/verify-payment`.
+  - `MisTurnos`: `billing.js`, `app.js` y `auth.js` ya no activan planes leyendo parámetros de URL ni escriben suscripciones desde el navegador; al regresar de Mercado Pago verifican el `payment_id` contra `/api/verify-payment`.
+  - `firestore.rules`: protección de campos de suscripción (`planId`, `planTrial`, `planTrialExpiry`, `subscriptionStatus`, `paidAt`, `lastPaymentId`) y colección `payments` cerrada a escritura desde cliente.
+- feat: Modo Demo interactivo sin registro (`js/demo.js`, `index.html`, `landing.html`, `i18n.js`):
+  - Botón **"Probar Demo interactiva"** en login y **"Probar Demo"** (`index.html?demo=1`) en la landing.
+  - Precarga en memoria un consultorio de ejemplo (4 pacientes, 5 turnos con fechas dinámicas, modalidad online/presencial, plantillas WhatsApp) sin escribir en Firestore ni requerir cuenta.
+  - Banner superior `#demoBanner` con acceso directo a **"Crear cuenta gratis"** o **"Salir"**.
+- chore: bump a `APP_VERSION 2.2.0`, `sw.js` `misturnos-v18` (incluye `./js/demo.js`) y scripts actualizados en `index.html`.
+
 ## v2.1.9 - 2026-12-05 - sw v17
 - feat: Asistente de instalación PWA (`index.html`, `js/app.js`, `js/i18n.js`):
   - Captura de `beforeinstallprompt` para ofrecer instalación en 1 toque desde el login (`#pwaInstallCard`) y el menú de usuario (`#navInstallAppItem`) en Android/Chrome/Edge.

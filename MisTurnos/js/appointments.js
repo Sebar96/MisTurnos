@@ -12,6 +12,9 @@ const Appointments = {
     _perPage: 20,
 
     async getAll() {
+        if (typeof Demo !== 'undefined' && Demo.isActive()) {
+            return Demo.getAppointments();
+        }
         const uid = Auth.getUid();
         if (!uid) return [];
 
@@ -627,6 +630,17 @@ const Appointments = {
         }
 
         try {
+            if (typeof Demo !== 'undefined' && Demo.isActive()) {
+                Demo.saveAppointment(appointmentId, data);
+                App.showToast(
+                    appointmentId ? (reschedule ? 'Turno reprogramado (Demo)' : 'Turno actualizado (Demo)') : 'Turno creado (Demo)',
+                    'success'
+                );
+                bootstrap.Modal.getInstance(document.getElementById('appModal')).hide();
+                this.render();
+                return;
+            }
+
             if (appointmentId) {
                 await setDoc(doc(db, 'users', uid, 'appointments', appointmentId), {
                     ...data,
@@ -657,6 +671,19 @@ const Appointments = {
         const uid = Auth.getUid();
 
         try {
+            if (typeof Demo !== 'undefined' && Demo.isActive()) {
+                Demo.saveAppointment(appointmentId, { status: newStatus });
+                const labels = {
+                    confirmed: 'confirmado',
+                    completed: 'realizado',
+                    cancelled: 'cancelado',
+                    scheduled: 'programado'
+                };
+                App.showToast(`Turno marcado como ${labels[newStatus] || newStatus} (Demo)`, 'success');
+                this.render();
+                return;
+            }
+
             await setDoc(doc(db, 'users', uid, 'appointments', appointmentId), {
                 status: newStatus,
                 updatedAt: new Date().toISOString()

@@ -17,11 +17,18 @@ const Auth = {
 
         onAuthStateChanged(auth, (user) => {
             if (user) {
+                if (typeof Demo !== 'undefined' && Demo.isActive()) Demo.stop();
                 this._currentFirebaseUser = user;
                 this.loadUserProfile(user.uid);
             } else {
                 this._currentFirebaseUser = null;
                 this._userProfile = null;
+                if (typeof App !== 'undefined' && App._autoStartDemo) {
+                    App._autoStartDemo = false;
+                    this.startDemo();
+                    return;
+                }
+                if (typeof Demo !== 'undefined' && Demo.isActive()) return;
                 this.showLogin();
             }
         });
@@ -53,7 +60,28 @@ const Auth = {
     },
 
     getUid() {
+        if (typeof Demo !== 'undefined' && Demo.isActive()) return Demo.UID;
         return this._currentFirebaseUser ? this._currentFirebaseUser.uid : null;
+    },
+
+    startDemo() {
+        if (typeof Demo === 'undefined') return;
+        Cache.invalidateAll();
+        Demo.start();
+        this._userProfile = Demo.getProfile();
+        this.showApp(this._userProfile);
+        App.showToast('Modo Demo activado: explorá libremente', 'info');
+    },
+
+    exitDemo(openRegister = false) {
+        if (typeof Demo !== 'undefined') Demo.stop();
+        this._userProfile = null;
+        Cache.invalidateAll();
+        this.showLogin();
+        if (openRegister) {
+            const regTab = document.querySelector('[data-bs-target="#tabRegister"]');
+            if (regTab) bootstrap.Tab.getOrCreateInstance(regTab).show();
+        }
     },
 
     isAdmin() {
@@ -76,6 +104,10 @@ const Auth = {
         } else {
             if (adminItem) adminItem.style.display = 'none';
             App.navigate('dashboard');
+        }
+
+        if (typeof App.processPendingPayment === 'function') {
+            App.processPendingPayment();
         }
 
         setTimeout(() => App.checkOnboarding(), 500);
@@ -191,6 +223,12 @@ const Auth = {
     },
 
     async logout(forced = false) {
+        if (typeof Demo !== 'undefined' && Demo.isActive()) {
+            this.exitDemo(false);
+            App.showToast('Saliste del Modo Demo', 'info');
+            return;
+        }
+
         if (!forced) {
             const confirmed = await App.confirmAction('¿Seguro que querés cerrar sesión?', {
                 confirmText: 'Cerrar sesión',

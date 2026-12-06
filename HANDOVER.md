@@ -18,7 +18,7 @@ El repositorio Git principal (`origin: Sebar96/MisTurnos`) vive en la raíz `App
 
 ```
 AppAgenda/
-├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.1.9)
+├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.2.0)
 │   ├── index.html                       <- SPA principal (Dashboard, Pacientes, Turnos, Perfil)
 │   ├── admin.html                       <- Panel de control y métricas del administrador
 │   ├── landing.html                     <- Landing page comercial
@@ -38,6 +38,7 @@ AppAgenda/
 │       ├── appointments.js              <- Lógica CRUD y filtros de turnos
 │       ├── patients.js                  <- Gestión de pacientes e historial médico
 │       ├── tour.js                      <- Tutorial guiado interactivo de bienvenida
+│       ├── demo.js                      <- Modo Demo interactivo en memoria (sin registro)
 │       ├── billing.js                   <- Planes y suscripciones Mercado Pago
 │       ├── messages.js                  <- Plantillas y disparador de WhatsApp
 │       ├── profile.js                   <- Perfil del profesional y preferencias de la práctica
@@ -54,17 +55,21 @@ AppAgenda/
 
 ### Último Checkpoint (2026-12-05)
 - **Ruta real del proyecto:** `C:\Users\sebal\OneDrive\Desktop\Proyectos y Cursos\AppAgenda` (app en `MisTurnos/`).
-- **Versión en producción:** `v2.1.9` (`sw.js` `misturnos-v17`).
-- **Firebase Hosting (primario):** https://misturnos-23c46.web.app (actualizado a `v2.1.9`).
-- **GitHub Pages (espejo):** https://sebar96.github.io/MisTurnos/ (actualizado a `v2.1.9`).
-- **Regla de continuidad:** creada en `AGENTS.md` para leer y actualizar este archivo en cada sesión.
+- **Backend Mercado Pago:** `C:\Users\sebal\OneDrive\Desktop\Proyectos y Cursos\MisTurnos-API` (repo `Sebar96/MisTurnos-api`, commit `d568313` desplegado en Vercel `https://mis-turnos-api.vercel.app`).
+- **Versión en producción:** `v2.2.0` (`sw.js` `misturnos-v18`).
+- **Firebase Hosting + Firestore Rules:** https://misturnos-23c46.web.app (actualizado a `v2.2.0` con reglas de suscripción blindadas).
+- **GitHub Pages (espejo):** https://sebar96.github.io/MisTurnos/ (actualizado a `v2.2.0`).
+- **Regla de continuidad:** `AGENTS.md` en la raíz del proyecto.
 - **Qué se terminó en esta sesión:**
-  - Commit, push y deploy de `v2.1.8` (`2d0465d`).
-  - Creación de `AGENTS.md` y actualización continua de `HANDOVER.md`.
-  - Implementación de asistente de instalación PWA (`v2.1.9`) para Android/Chrome e iOS Safari + correcciones de textos en `landing.html` e `i18n.js`.
-- **Próximos pasos pendientes:** ver sección *Tareas Pendientes en Desarrollo* (Notificaciones Push / FCM y sincronización offline con IndexedDB).
+  - Blindaje completo de Mercado Pago (backend `MisTurnos-API` con `firebase-admin`, precios en servidor, `verify-payment`, `webhook.js`, + frontend + `firestore.rules`).
+  - Modo Demo interactivo sin registro (`js/demo.js`) accesible desde login y `landing.html?demo=1`.
+  - Asistente de instalación PWA (`v2.1.9`) y guías de acceso para clientes/amigos.
+- **Próximos pasos pendientes:**
+  - Validar en producción un checkout real de prueba en Mercado Pago y recopilar feedback de amigos sobre la Demo y prioridades del roadmap (Bloque B: duración de turnos, vista semanal y caja básica).
+  - Ver sección *Tareas Pendientes en Desarrollo* (Notificaciones Push / FCM y sincronización offline con IndexedDB).
 
 ### Tareas Completadas Recientemente:
+- [x] **Seguridad Mercado Pago + Modo Demo (v2.2.0 - 2026-12-05):** Backend `MisTurnos-API` (`d568313`), verificación de pagos en servidor, `firestore.rules` blindadas y Modo Demo sin registro en memoria.
 - [x] **Asistente de Instalación PWA y Landing Polish (v2.1.9 - 2026-12-05):** Botón de instalación en 1 toque (`beforeinstallprompt`) + guía Safari iOS en login y menú de usuario, y corrección de textos en `landing.html` e `i18n.js`.
 - [x] **Preferencias de la Práctica (v2.1.8 - 2026-11-12):** Configuración por profesional (Turno/Sesión/Consulta, tono formal/cercano en WhatsApp, switch de consultas online con Google Meet/Zoom). 100% retrocompatible para Bárbara (odontología).
 - [x] **Despliegue a Producción (v2.1.7 - 2026-11-11):** Firebase Hosting y reglas estrictas de Firestore compiladas y activas en producción (`https://misturnos-23c46.web.app`).
