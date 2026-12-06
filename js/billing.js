@@ -80,13 +80,14 @@ const Billing = {
                     trial: data.planTrial || false,
                     trialExpiry: data.planTrialExpiry || null,
                     courtesy: data.isCourtesy === true,
+                    customMaxPatients: typeof data.customMaxPatients === 'number' ? data.customMaxPatients : null,
                     subscriptionStatus: data.subscriptionStatus || 'active'
                 };
             }
-            return { planId: 'basic', trial: false, courtesy: false, subscriptionStatus: 'active' };
+            return { planId: 'basic', trial: false, courtesy: false, customMaxPatients: null, subscriptionStatus: 'active' };
         } catch (err) {
             console.error('[Billing] Error getting plan:', err);
-            return { planId: 'basic', trial: false, courtesy: false, subscriptionStatus: 'active' };
+            return { planId: 'basic', trial: false, courtesy: false, customMaxPatients: null, subscriptionStatus: 'active' };
         }
     },
 
@@ -108,17 +109,18 @@ const Billing = {
 
         const planDetails = this.plans[plan.planId];
         if (!planDetails) return false;
-        if (planDetails.maxPatients === -1) return true;
+        const effectiveMax = typeof plan.customMaxPatients === 'number' ? plan.customMaxPatients : planDetails.maxPatients;
+        if (effectiveMax === -1) return true;
 
         if (typeof Demo !== 'undefined' && Demo.isActive()) {
-            return Demo.getPatients().length;
+            return Demo.getPatients().length < effectiveMax;
         }
         const { collection, getDocs } = window.firebaseExports;
         const db = window.firebaseDB;
 
         try {
             const snapshot = await getDocs(collection(db, 'users', userId, 'patients'));
-            return snapshot.size < planDetails.maxPatients;
+            return snapshot.size < effectiveMax;
         } catch (err) {
             return true;
         }
@@ -208,7 +210,9 @@ const Billing = {
         this.getCurrentPlan(Auth.getUid()).then(async (currentPlan) => {
             const planDetails = this.plans[currentPlan.planId];
             const patientCount = await this.getPatientCount(Auth.getUid());
-            const maxPatients = planDetails ? planDetails.maxPatients : 25;
+            const maxPatients = typeof currentPlan.customMaxPatients === 'number'
+                ? currentPlan.customMaxPatients
+                : (planDetails ? planDetails.maxPatients : 25);
             const patientsText = maxPatients === -1 ? 'Ilimitados' : `${patientCount} / ${maxPatients}`;
 
             let trialInfo = '';

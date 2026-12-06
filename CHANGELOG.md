@@ -1,5 +1,15 @@
 # CHANGELOG — MisTurnos
 
+## v2.3.3 - 2026-12-06 - sw v22
+- feat: Suite completa de control reversible en Panel Admin (`admin.js`, `index.html`, `billing.js`, `auth.js`, `firestore.rules`):
+  - **Buscador y filtros** en Admin → Usuarios (todos, cortesía, prueba activa/vencida, pagos, suspendidos).
+  - **Botón "Deshacer último cambio"** (`_undoStack`) para revertir cambios de plan, cortesía, prueba, límite o suspensión en 1 clic.
+  - **Control total de acceso (`showManageAccessModal`):** alternar libremente entre **Cortesía / Amigo**, **Prueba gratuita** (con días exactos editables, incluyendo `0` para simular vencimiento) y **Plan activo manual**, elegir plan, definir **límite personalizado de pacientes** (`customMaxPatients`) y guardar **nota interna** (`adminNote`).
+  - **Suspender / Reactivar** cuentas sin perder datos (`accountDisabled`, validado al iniciar sesión en `auth.js`).
+  - **Ficha rápida del usuario (`👁️`)** con descarga de respaldo JSON (`exportUserBackup`) y reinicio de tutorial (`resetUserOnboarding`).
+  - **Auditoría en Admin → Actividad:** historial de acciones Admin (`activityLog`) y pagos verificados (`payments`).
+- chore: bump a `APP_VERSION 2.3.3`, `sw.js` `misturnos-v22` y scripts actualizados en `index.html`.
+
 ## v2.3.2 - 2026-12-06 - sw v21
 - feat: Acceso de cortesía / Amigos desde el Panel Admin (`admin.js`, `billing.js`, `firestore.rules`):
   - En Admin → Usuarios aparece columna **Plan / Acceso** con badges de plan, días de prueba o **Cortesía**.

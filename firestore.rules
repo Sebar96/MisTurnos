@@ -21,6 +21,9 @@ service cloud.firestore {
       allow create: if isAdmin() || (
         isOwner(userId)
         && !('isCourtesy' in request.resource.data)
+        && !('customMaxPatients' in request.resource.data)
+        && !('accountDisabled' in request.resource.data)
+        && !('adminNote' in request.resource.data)
         && (
           !('planId' in request.resource.data)
           || (
@@ -33,7 +36,9 @@ service cloud.firestore {
       allow update: if isAdmin() || (
         isOwner(userId)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-          'planId', 'planTrial', 'planTrialExpiry', 'subscriptionStatus', 'paidAt', 'lastPaymentId', 'isCourtesy'
+          'planId', 'planTrial', 'planTrialExpiry', 'subscriptionStatus',
+          'paidAt', 'lastPaymentId', 'isCourtesy', 'customMaxPatients',
+          'accountDisabled', 'adminNote'
         ])
       );
       allow delete: if isAdmin();
