@@ -1,5 +1,13 @@
 # CHANGELOG — MisTurnos
 
+## v2.3.1 - 2026-12-05 - sw v20
+- docs: Tutorial guiado (`js/tour.js`) actualizado con las novedades de `v2.1.8`–`v2.3.0`:
+  - Explicación de duración configurable en minutos y control de superposiciones por rango horario.
+  - Nuevo paso destacando el selector de vistas **Lista / Día / Semana** en Turnos.
+  - Paso de Perfil actualizado con **Preferencias de la Práctica**, horarios/días de atención y opción **Instalar App** en el menú.
+  - Evita escribir en Firestore si el tutorial se ejecuta en Modo Demo (`_markDone`).
+- chore: bump a `APP_VERSION 2.3.1`, `sw.js` `misturnos-v20` y `tour.js?v=2`.
+
 ## v2.3.0 - 2026-12-05 - sw v19
 - feat: Duración y horarios configurables por profesional (`profile.js`, `index.html`):
   - Nueva sección **"Duración y Horarios de Atención"** en Mi Perfil → Preferencias de la Práctica.

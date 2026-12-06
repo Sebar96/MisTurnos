@@ -66,13 +66,14 @@ const Tour = {
             target: '#page-appointments button[onclick*="Appointments.showModal"]',
             icon: 'bi-calendar-plus',
             title: 'Agendá un turno en 2 pasos',
-            text: '<strong>Paso 1:</strong> elegí el paciente (o crealo rápido desde ahí).<br><strong>Paso 2:</strong> fecha, hora, motivo y notas.<br><br>Ojo: <strong>no se pueden agendar dos turnos en la misma fecha y hora</strong>, ni siquiera con pacientes distintos.'
+            text: '<strong>Paso 1:</strong> elegí el paciente (o crealo rápido).<br><strong>Paso 2:</strong> fecha, hora, <strong>duración en minutos</strong>, modalidad (presencial u online) y notas.<br><br>Ojo: la app controla <strong>superposiciones por rango horario</strong> según la duración de cada cita.'
         },
         {
-            target: null,
-            icon: 'bi-list-check',
-            title: 'Gestioná tus turnos',
-            text: 'Los filtros <strong>"Fecha desde / hasta"</strong> muestran por defecto de hoy a +1 mes (no hay calendario mensual: cambiá "hasta" para ver otro mes).<br><br>En cada turno: <strong>✓</strong> confirmar · <strong>✓</strong> realizado · <strong>↻</strong> reprogramar · <strong>✎</strong> editar · <strong>✕</strong> cancelar. Al cancelar te avisa si faltan menos de 30 min y te ofrece mandar WhatsApp.'
+            page: 'appointments',
+            target: '#page-appointments [aria-label="Vista de agenda"]',
+            icon: 'bi-calendar-week',
+            title: 'Vistas Lista, Día y Semana',
+            text: 'Alterná entre <strong>Lista</strong> (con filtros de fecha y estado), <strong>Día</strong> (franjas libres clicables para agendar directo) y <strong>Semana</strong>.<br><br>En cada tarjeta: <strong>✓</strong> confirmar · <strong>✓</strong> realizado · <strong>↻</strong> reprogramar · <strong>✎</strong> editar · <strong>✕</strong> cancelar.'
         },
         {
             page: 'dashboard',
@@ -84,9 +85,9 @@ const Tour = {
         {
             page: 'profile',
             target: '#page-profile .card.border-0.shadow-sm',
-            icon: 'bi-heart-pulse',
-            title: 'Tu Perfil y tu Plan',
-            text: 'Cargá tu foto, los datos del consultorio y la ubicación del mapa. El switch <strong>"datos médicos"</strong> habilita los campos médicos al crear pacientes.<br><br>Con <strong>"Cambiar plan"</strong> ves tu prueba de 30 días y tu uso de pacientes (Básico 25 · Profesional 50 · Consultorio ilimitado).'
+            icon: 'bi-sliders',
+            title: 'Tu Perfil, Horarios y Plan',
+            text: 'Configurá tus datos y <strong>Preferencias de la Práctica</strong>: cómo llamás a tus citas (<em>Turno / Sesión / Consulta</em>), tono formal o cercano por WhatsApp, videollamadas online, <strong>duración habitual</strong> (o personalizada), <strong>horario</strong> y <strong>días de atención</strong>.<br><br>Con <strong>"Cambiar plan"</strong> ves tu prueba y límites.'
         },
         {
             target: '#navbar .dropdown-menu',
@@ -94,7 +95,7 @@ const Tour = {
             openDropdown: true,
             icon: 'bi-person-circle',
             title: 'Menú de usuario',
-            text: 'Acá está <strong>Mi Plan</strong>, <strong>Exportar/Importar</strong> respaldos en JSON y <strong>Reportar Errores</strong>.<br><br>Por seguridad, la sesión se cierra sola a los <strong>30 minutos</strong> de inactividad: volvé a entrar con tu email y contraseña.'
+            text: 'Acá está <strong>Mi Plan</strong>, <strong>Instalar App</strong> (para agregarla al celular), <strong>Exportar/Importar</strong> respaldos en JSON y <strong>Reportar Errores</strong>.<br><br>Por seguridad, la sesión se cierra sola a los <strong>30 minutos</strong> de inactividad.'
         },
         {
             page: 'dashboard',
@@ -374,6 +375,7 @@ const Tour = {
     },
 
     _markDone() {
+        if (typeof Demo !== 'undefined' && Demo.isActive()) return;
         const uid = (typeof Auth !== 'undefined') ? Auth.getUid() : null;
         if (!uid) return;
 

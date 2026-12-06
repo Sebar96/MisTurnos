@@ -3,8 +3,8 @@
  * Estrategia: Cache First para archivos estáticos, Network First para datos
  */
 
-const CACHE_NAME = 'misturnos-v19';
-const CACHE_STATIC = 'misturnos-static-v19';
+const CACHE_NAME = 'misturnos-v20';
+const CACHE_STATIC = 'misturnos-static-v20';
 const CACHE_FONTS = 'misturnos-fonts-v1';
 
 const STATIC_ASSETS = [
