@@ -1,5 +1,13 @@
 # CHANGELOG — MisTurnos
 
+## v2.3.2 - 2026-12-06 - sw v21
+- feat: Acceso de cortesía / Amigos desde el Panel Admin (`admin.js`, `billing.js`, `firestore.rules`):
+  - En Admin → Usuarios aparece columna **Plan / Acceso** con badges de plan, días de prueba o **Cortesía**.
+  - Nuevo modal **Gestionar plan / cortesía** (`bi-gift`) para marcar a un usuario como **Cortesía / Amigo** (sin vencimiento del trial ni cartel de cobro) y elegir su plan asignado (`Básico`, `Profesional` o `Consultorio`), o reiniciar su prueba de 30 días.
+  - `billing.js` respeta `isCourtesy` en `isTrialExpired`, `canAddPatient` y `showCurrentPlan`.
+  - `firestore.rules` y `app.js` (`importData`) protegen el campo `isCourtesy` contra escritura desde navegador.
+- chore: bump a `APP_VERSION 2.3.2`, `sw.js` `misturnos-v21` y `admin.js?v=6`, `billing.js?v=11`, `app.js?v=18`.
+
 ## v2.3.1 - 2026-12-05 - sw v20
 - docs: Tutorial guiado (`js/tour.js`) actualizado con las novedades de `v2.1.8`–`v2.3.0`:
   - Explicación de duración configurable en minutos y control de superposiciones por rango horario.

@@ -95,13 +95,16 @@ const Admin = {
         }
     },
 
+    _usersCache: [],
+
     async loadUsers() {
-        const { collection, getDocs, doc, deleteDoc } = window.firebaseExports;
+        const { collection, getDocs } = window.firebaseExports;
         const db = window.firebaseDB;
 
         try {
             const usersSnapshot = await getDocs(collection(db, 'users'));
             const users = usersSnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+            this._usersCache = users;
 
             const container = document.getElementById('adminUsersList');
             if (users.length === 0) {
@@ -109,35 +112,155 @@ const Admin = {
                 return;
             }
 
+            const planNames = { basic: 'Básico', professional: 'Profesional', clinic: 'Consultorio' };
+            const planColors = { basic: 'secondary', professional: 'primary', clinic: 'success' };
+
             container.innerHTML = `
-                <table class="table table-hover">
+                <table class="table table-hover align-middle">
                     <thead>
                         <tr>
                             <th>Nombre</th>
                             <th>Email</th>
-                            <th>Especialidad</th>
+                            <th>Plan / Acceso</th>
                             <th>Registro</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
-                        ${users.map((u) => `
+                        ${users.map((u) => {
+                            const planId = u.planId || 'basic';
+                            const planLabel = planNames[planId] || 'Básico';
+                            const planColor = planColors[planId] || 'secondary';
+                            let accessBadge = '';
+                            if (u.isCourtesy) {
+                                accessBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle ms-1"><i class="bi bi-gift me-1"></i>Cortesía</span>';
+                            } else if (u.planTrial && u.planTrialExpiry) {
+                                const daysLeft = Math.ceil((new Date(u.planTrialExpiry) - new Date()) / 86400000);
+                                accessBadge = daysLeft > 0
+                                    ? `<span class="badge bg-info-subtle text-info border border-info-subtle ms-1">Prueba ${daysLeft}d</span>`
+                                    : '<span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-1">Prueba vencida</span>';
+                            }
+                            const uidAttr = App.escapeAttr(u.id);
+                            return `
                             <tr>
-                                <td>${u.name || 'Sin nombre'}</td>
-                                <td>${u.email}</td>
-                                <td>${u.specialty || 'N/A'}</td>
+                                <td>
+                                    <div class="fw-semibold">${App.escapeHtml(u.name || 'Sin nombre')}</div>
+                                    <small class="text-muted">${App.escapeHtml(u.specialty || 'N/A')}</small>
+                                </td>
+                                <td>${App.escapeHtml(u.email || '')}</td>
+                                <td>
+                                    <span class="badge bg-${planColor}">${planLabel}</span>
+                                    ${accessBadge}
+                                </td>
                                 <td>${u.createdAt ? new Date(u.createdAt).toLocaleDateString('es-AR') : 'N/A'}</td>
                                 <td>
-                                    <button class="btn btn-outline-danger btn-sm" onclick="Admin.deleteUser('${u.id}', '${(u.name || u.email).replace(/'/g, "\\'")}')">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
+                                    <div class="d-flex gap-1">
+                                        <button class="btn btn-outline-primary btn-sm" title="Gestionar plan / cortesía" onclick="Admin.showManageAccessModal('${uidAttr}')">
+                                            <i class="bi bi-gift"></i>
+                                        </button>
+                                        <button class="btn btn-outline-danger btn-sm" title="Eliminar usuario" onclick="Admin.deleteUser('${uidAttr}', '${App.escapeAttr(u.name || u.email || 'Usuario')}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
                                 </td>
-                            </tr>
-                        `).join('')}
+                            </tr>`;
+                        }).join('')}
                     </tbody>
                 </table>`;
         } catch (err) {
             console.error('[Admin] Load users error:', err);
+        }
+    },
+
+    showManageAccessModal(userId) {
+        const user = this._usersCache.find((u) => u.id === userId);
+        if (!user) {
+            App.showToast('Usuario no encontrado', 'warning');
+            return;
+        }
+
+        const currentPlanId = user.planId || 'basic';
+        const isCourtesy = user.isCourtesy === true;
+
+        document.getElementById('modalTitle').textContent = `Acceso de ${user.name || user.email}`;
+        document.getElementById('modalBody').innerHTML = `
+            <div class="mb-3">
+                <div class="small text-muted">${App.escapeHtml(user.email || '')}</div>
+            </div>
+            <div class="form-check form-switch mb-3 p-3 rounded border bg-body-tertiary">
+                <input class="form-check-input ms-0 me-2" type="checkbox" id="adminCourtesyToggle" ${isCourtesy ? 'checked' : ''}>
+                <label class="form-check-label fw-semibold" for="adminCourtesyToggle">
+                    <i class="bi bi-gift text-success me-1"></i>Acceso de cortesía / Amigo (sin vencimiento)
+                </label>
+                <div class="small text-muted mt-1">
+                    Si está activo, nunca se le vence la prueba gratuita ni le salta el cobro dentro del plan asignado.
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Plan asignado</label>
+                <select class="form-select" id="adminUserPlanId">
+                    <option value="basic" ${currentPlanId === 'basic' ? 'selected' : ''}>Básico (hasta 25 pacientes)</option>
+                    <option value="professional" ${currentPlanId === 'professional' ? 'selected' : ''}>Profesional (hasta 50 pacientes)</option>
+                    <option value="clinic" ${currentPlanId === 'clinic' ? 'selected' : ''}>Consultorio (pacientes ilimitados)</option>
+                </select>
+            </div>
+            <div class="form-check d-none" id="adminResetTrialGroup">
+                <input class="form-check-input" type="checkbox" id="adminResetTrial">
+                <label class="form-check-label small" for="adminResetTrial">Reiniciar prueba gratuita por 30 días</label>
+            </div>`;
+
+        document.getElementById('modalFooter').innerHTML = `
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="Admin.saveUserAccess('${App.escapeAttr(userId)}')">
+                <i class="bi bi-check-circle me-1"></i>Guardar cambios
+            </button>`;
+
+        const toggleEl = document.getElementById('adminCourtesyToggle');
+        const resetGroup = document.getElementById('adminResetTrialGroup');
+        if (toggleEl && resetGroup) {
+            const syncResetVisibility = () => resetGroup.classList.toggle('d-none', toggleEl.checked);
+            syncResetVisibility();
+            toggleEl.addEventListener('change', syncResetVisibility);
+        }
+
+        new bootstrap.Modal(document.getElementById('appModal')).show();
+    },
+
+    async saveUserAccess(userId) {
+        const isCourtesy = document.getElementById('adminCourtesyToggle')?.checked === true;
+        const planId = document.getElementById('adminUserPlanId')?.value || 'basic';
+        const resetTrial = document.getElementById('adminResetTrial')?.checked === true;
+
+        const { doc, setDoc } = window.firebaseExports;
+        const db = window.firebaseDB;
+
+        const payload = {
+            planId,
+            isCourtesy,
+            subscriptionStatus: 'active',
+            updatedAt: new Date().toISOString()
+        };
+
+        if (isCourtesy) {
+            payload.planTrial = false;
+            payload.planTrialExpiry = null;
+        } else if (resetTrial) {
+            const trialExpiry = new Date();
+            trialExpiry.setDate(trialExpiry.getDate() + 30);
+            payload.planTrial = true;
+            payload.planTrialExpiry = trialExpiry.toISOString();
+        }
+
+        try {
+            await setDoc(doc(db, 'users', userId), payload, { merge: true });
+            const modalEl = document.getElementById('appModal');
+            bootstrap.Modal.getInstance(modalEl)?.hide();
+            App.logActivity('admin_update_access', `Actualizó acceso (${planId}, cortesía=${isCourtesy}) para ${userId}`);
+            App.showToast(isCourtesy ? 'Acceso de cortesía activado' : 'Acceso actualizado', 'success');
+            this.loadUsers();
+        } catch (err) {
+            console.error('[Admin] Save user access error:', err);
+            App.showToast('Error al actualizar acceso', 'danger');
         }
     },
 
@@ -218,6 +341,7 @@ const Admin = {
                     email: user.email,
                     specialty: user.specialty || '',
                     planId,
+                    isCourtesy: user.isCourtesy === true,
                     planName: planNames[planId] || 'Básico',
                     planColor: planColors[planId] || 'secondary',
                     patientCount,
@@ -249,7 +373,7 @@ const Admin = {
                                         <small class="text-muted">${r.email}</small>
                                         ${r.specialty ? `<br><small class="text-muted">${r.specialty}</small>` : ''}
                                     </td>
-                                    <td><span class="badge bg-${r.planColor}">${r.planName}</span></td>
+                                    <td><span class="badge bg-${r.planColor}">${r.planName}</span>${r.isCourtesy ? ' <span class="badge bg-success-subtle text-success border border-success-subtle">Cortesía</span>' : ''}</td>
                                     <td class="text-center fw-bold">${r.patientCount}</td>
                                     <td class="text-center fw-bold">${r.appointmentCount}</td>
                                     <td><small>${r.lastActivityStr}</small></td>

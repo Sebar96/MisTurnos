@@ -18,7 +18,7 @@ El repositorio Git principal (`origin: Sebar96/MisTurnos`) vive en la raíz `App
 
 ```
 AppAgenda/
-├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.3.1)
+├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.3.2)
 │   ├── index.html                       <- SPA principal (Dashboard, Pacientes, Turnos, Perfil)
 │   ├── admin.html                       <- Panel de control y métricas del administrador
 │   ├── landing.html                     <- Landing page comercial
@@ -53,12 +53,12 @@ AppAgenda/
 
 ## 3. Checkpoint Actual y Registro de Cambios
 
-### Último Checkpoint (2026-12-05)
+### Último Checkpoint (2026-12-06)
 - **Ruta real del proyecto:** `C:\Users\sebal\OneDrive\Desktop\Proyectos y Cursos\AppAgenda` (app en `MisTurnos/`).
 - **Backend Mercado Pago:** `C:\Users\sebal\OneDrive\Desktop\Proyectos y Cursos\MisTurnos-API` (repo `Sebar96/MisTurnos-api`, commit `d568313` desplegado en Vercel `https://mis-turnos-api.vercel.app`).
-- **Versión en producción:** `v2.3.1` (`sw.js` `misturnos-v20`).
-- **Firebase Hosting + Firestore Rules:** https://misturnos-23c46.web.app (actualizado a `v2.3.1`).
-- **GitHub Pages (espejo):** https://sebar96.github.io/MisTurnos/ (actualizado a `v2.3.1`).
+- **Versión en producción:** `v2.3.2` (`sw.js` `misturnos-v21`).
+- **Firebase Hosting + Firestore Rules:** https://misturnos-23c46.web.app (actualizado a `v2.3.2`).
+- **GitHub Pages (espejo):** https://sebar96.github.io/MisTurnos/ (actualizado a `v2.3.2`).
 - **Regla de continuidad:** `AGENTS.md` en la raíz del proyecto.
 - **Qué se terminó en esta sesión:**
   - Blindaje completo de Mercado Pago (backend `MisTurnos-API` + frontend + `firestore.rules`).
@@ -70,6 +70,7 @@ AppAgenda/
   - Ver sección *Tareas Pendientes en Desarrollo* (Notificaciones Push / FCM y sincronización offline con IndexedDB).
 
 ### Tareas Completadas Recientemente:
+- [x] **Acceso de Cortesía para Amigos en Admin (v2.3.2 - 2026-12-06):** Desde Admin → Usuarios podés activar/desactivar cortesía sin vencimiento y asignar plan (Básico/Profesional/Consultorio), protegido en `firestore.rules`.
 - [x] **Tutorial Guiado Actualizado (v2.3.1 - 2026-12-05):** `tour.js` actualizado explicando duración, solapamientos, vistas Lista/Día/Semana, Preferencias de la Práctica, Instalar App y compatibilidad con Modo Demo.
 - [x] **Duración Personalizable, Solapamientos y Vista Día/Semana (v2.3.0 - 2026-12-05):** Cada usuario configura su duración habitual (incluyendo personalizada), días y horario de atención; cada turno admite duración propia, detecta choques por rango horario y se visualiza en Lista, Día o Semana.
 - [x] **Seguridad Mercado Pago + Modo Demo (v2.2.0 - 2026-12-05):** Backend `MisTurnos-API` (`d568313`), verificación de pagos en servidor, `firestore.rules` blindadas y Modo Demo sin registro en memoria.
