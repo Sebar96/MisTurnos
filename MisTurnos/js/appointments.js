@@ -157,12 +157,17 @@ const Appointments = {
         const db = window.firebaseDB;
 
         try {
-            const snapshot = await getDocs(collection(db, 'users', uid, 'appointments'));
+            const snapshot = await Promise.race([
+                getDocs(collection(db, 'users', uid, 'appointments')),
+                new Promise((_, rej) => setTimeout(() => rej(new Error('timeout appointments.getAll')), 6000))
+            ]);
             const appointments = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
             Cache.set(`appointments_${uid}`, appointments);
+            if (typeof Monitor !== 'undefined') Monitor.reportServerHealthy(true);
             return appointments;
         } catch (err) {
             console.error('[Appointments] Error getting appointments:', err);
+            if (typeof Monitor !== 'undefined') Monitor.reportServerIssue('appointments.getAll', err);
             return [];
         }
     },
@@ -1019,6 +1024,7 @@ const Appointments = {
             this.render();
         } catch (err) {
             console.error('[Appointments] Error saving:', err);
+            if (typeof Monitor !== 'undefined') Monitor.reportServerIssue('appointments.saveFromForm', err);
             App.showToast('Error al guardar el turno', 'danger');
         }
     },

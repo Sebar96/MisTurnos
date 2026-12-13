@@ -48,9 +48,11 @@ const Patients = {
             ]);
             const patients = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
             Cache.set(`patients_${uid}`, patients);
+            if (typeof Monitor !== 'undefined') Monitor.reportServerHealthy(true);
             return patients;
         } catch (err) {
             console.error('[Patients] Error getting patients:', err);
+            if (typeof Monitor !== 'undefined') Monitor.reportServerIssue('patients.getAll', err);
             if (cached) return cached;
             if (err.message === 'timeout getAll' && typeof Monitor !== 'undefined') Monitor.logError('patients.getAll timeout', 'Firestore 6s', { uid });
             return [];
@@ -423,7 +425,10 @@ const Patients = {
             this.render();
         } catch (err) {
             console.error('[Patients] Error saving:', err);
-            if (typeof Monitor !== 'undefined') Monitor.logError('saveFromForm', err.message || String(err), { patientId });
+            if (typeof Monitor !== 'undefined') {
+                Monitor.reportServerIssue('patients.saveFromForm', err);
+                Monitor.logError('saveFromForm', err.message || String(err), { patientId });
+            }
             App.showToast('Error al guardar el paciente: ' + (err.message || ''), 'danger');
         } finally {
             if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = patientId ? '<i class="bi bi-check-circle me-2"></i>Guardar Cambios' : '<i class="bi bi-check-circle me-2"></i>Crear Paciente'; }

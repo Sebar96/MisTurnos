@@ -1257,3 +1257,19 @@ html[data-bs-theme="dark"] .btn-google:hover {
     }
 }
 
+/* ============================================================
+   BANNERS DE CONEXIÓN, CAÍDA DE SERVIDOR Y AVISO GLOBAL
+   ============================================================ */
+.system-status-stack {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 1035;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+#navbar:not(.d-none) ~ .system-status-stack {
+    top: 56px;
+}
+

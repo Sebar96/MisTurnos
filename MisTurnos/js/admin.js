@@ -1145,6 +1145,8 @@ const Admin = {
     },
 
     async loadSystemCheck() {
+        this.loadGlobalNotice();
+
         const { collection, getDocs, query, orderBy, limit } = window.firebaseExports;
         const db = window.firebaseDB;
 
@@ -1162,6 +1164,108 @@ const Admin = {
             this.loadChecksHistory();
         } catch (err) {
             console.error('[Admin] Load system check error:', err);
+        }
+    },
+
+    async loadGlobalNotice() {
+        const { doc, getDoc } = window.firebaseExports;
+        const db = window.firebaseDB;
+
+        try {
+            const snap = await getDoc(doc(db, 'systemConfig', 'publicNotice'));
+            const data = snap.exists() ? snap.data() : {};
+            const activeEl = document.getElementById('adminNoticeActive');
+            const msgEl = document.getElementById('adminNoticeMessage');
+            const levelEl = document.getElementById('adminNoticeLevel');
+            const badgeEl = document.getElementById('adminNoticeStatusBadge');
+
+            const isActive = data.active === true && Boolean(data.message);
+            if (activeEl) activeEl.checked = isActive;
+            if (msgEl) msgEl.value = data.message || '';
+            if (levelEl) levelEl.value = ['info', 'warning', 'danger'].includes(data.level) ? data.level : 'warning';
+            if (badgeEl) {
+                badgeEl.textContent = isActive ? 'Activo en vivo' : 'Apagado';
+                badgeEl.className = `badge bg-${isActive ? 'success' : 'secondary'}`;
+            }
+        } catch (err) {
+            console.error('[Admin] Load global notice error:', err);
+        }
+    },
+
+    setNoticePreset(presetKey) {
+        const presets = {
+            maintenance: {
+                message: 'Estamos realizando tareas de mantenimiento breve. En unos minutos todo volverá a la normalidad.',
+                level: 'danger'
+            },
+            server_delay: {
+                message: 'Estamos experimentando demoras temporales en el servidor. Tus datos guardados están seguros.',
+                level: 'warning'
+            },
+            mp_delay: {
+                message: 'El procesador de pagos (Mercado Pago) presenta demoras externas. Tu agenda sigue funcionando con normalidad.',
+                level: 'info'
+            }
+        };
+        const p = presets[presetKey];
+        if (!p) return;
+
+        const msgEl = document.getElementById('adminNoticeMessage');
+        const levelEl = document.getElementById('adminNoticeLevel');
+        const activeEl = document.getElementById('adminNoticeActive');
+        if (msgEl) msgEl.value = p.message;
+        if (levelEl) levelEl.value = p.level;
+        if (activeEl) activeEl.checked = true;
+    },
+
+    async saveGlobalNotice() {
+        const active = document.getElementById('adminNoticeActive')?.checked === true;
+        const message = App.sanitize((document.getElementById('adminNoticeMessage')?.value || '').trim());
+        const level = document.getElementById('adminNoticeLevel')?.value || 'warning';
+
+        if (active && !message) {
+            App.showToast('Escribí un mensaje o elegí una plantilla antes de activarlo', 'warning');
+            return;
+        }
+
+        const { doc, setDoc } = window.firebaseExports;
+        const db = window.firebaseDB;
+
+        try {
+            await setDoc(doc(db, 'systemConfig', 'publicNotice'), {
+                active,
+                message,
+                level,
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+
+            App.logActivity('admin_global_notice', `${active ? 'Activó' : 'Actualizó/apagó'} aviso global (${level}): ${message || '(vacío)'}`);
+            App.showToast(active ? 'Aviso global publicado en vivo' : 'Aviso global guardado (apagado)', 'success');
+            this.loadGlobalNotice();
+        } catch (err) {
+            console.error('[Admin] Save global notice error:', err);
+            App.showToast('Error al guardar el aviso global', 'danger');
+        }
+    },
+
+    async disableGlobalNotice() {
+        const { doc, setDoc } = window.firebaseExports;
+        const db = window.firebaseDB;
+
+        try {
+            await setDoc(doc(db, 'systemConfig', 'publicNotice'), {
+                active: false,
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+
+            const activeEl = document.getElementById('adminNoticeActive');
+            if (activeEl) activeEl.checked = false;
+            App.logActivity('admin_global_notice_off', 'Apagó el aviso global');
+            App.showToast('Aviso global apagado', 'info');
+            this.loadGlobalNotice();
+        } catch (err) {
+            console.error('[Admin] Disable global notice error:', err);
+            App.showToast('Error al apagar el aviso global', 'danger');
         }
     }
 };

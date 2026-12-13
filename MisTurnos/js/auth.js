@@ -56,6 +56,7 @@ const Auth = {
             this.showApp(this._userProfile);
         } catch (err) {
             console.error('[Auth] Error loading profile:', err);
+            if (typeof Monitor !== 'undefined') Monitor.reportServerIssue('auth.loadUserProfile', err);
             this._userProfile = { id: uid, name: '', email: '', specialty: '' };
             this.showApp(this._userProfile);
         }
@@ -151,10 +152,13 @@ const Auth = {
             document.getElementById('loginPassword').value = '';
         } catch (err) {
             console.error('[Auth] Login error:', err);
+            if (typeof Monitor !== 'undefined') Monitor.reportServerIssue('auth.login', err);
             if (err.code === 'auth/user-not-found') {
                 App.showToast('No existe una cuenta con ese email', 'danger');
             } else if (err.code === 'auth/wrong-password') {
                 App.showToast('Contraseña incorrecta', 'danger');
+            } else if (err.code === 'auth/network-request-failed') {
+                App.showToast('No se pudo conectar con el servidor de autenticación', 'danger');
             } else {
                 App.showToast('Error al iniciar sesión', 'danger');
             }

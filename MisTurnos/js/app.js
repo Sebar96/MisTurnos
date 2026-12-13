@@ -54,6 +54,9 @@ const App = {
         }
         this.registerServiceWorker();
         this.initInstallPrompt();
+        if (typeof Monitor !== 'undefined' && typeof Monitor.initStatusWatch === 'function') {
+            Monitor.initStatusWatch();
+        }
         this.loadTheme();
         Auth.checkSession();
         this.setDefaultDates();
@@ -79,7 +82,7 @@ const App = {
         console.log('[App] MisTurnos listo.');
     },
 
-    APP_VERSION: '2.3.3',
+    APP_VERSION: '2.3.4',
 
     _deferredInstallPrompt: null,
 
@@ -174,7 +177,7 @@ const App = {
 
     registerServiceWorker() {
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=2.3.3', { updateViaCache: 'none' }).then((reg) => {
+            navigator.serviceWorker.register('./sw.js?v=2.3.4', { updateViaCache: 'none' }).then((reg) => {
                 console.log('[App] Service Worker registrado:', reg.scope);
 
                 // Detectar actualizaciones
@@ -348,6 +351,15 @@ const App = {
         const hash = window.location.hash.replace('#', '');
         if (hash && document.getElementById('page-' + hash)) {
             this.navigate(hash, { isBack: true });
+        }
+    },
+
+    refreshCurrentView() {
+        if (!Auth.getUid()) return;
+        Cache.invalidateAll();
+        const page = this.getCurrentPage() || 'dashboard';
+        if (page !== 'patient-detail') {
+            this.navigate(page, { isBack: true });
         }
     },
 

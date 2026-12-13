@@ -74,6 +74,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Aviso global / estado de mantenimiento: público para lectura (incluso en pantalla de Login); solo Admin edita
+    match /systemConfig/publicNotice {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Chequeos del sistema: cualquier usuario autenticado puede registrar; solo Admin lee
     match /systemChecks/{checkId} {
       allow read: if isAdmin();

@@ -18,7 +18,7 @@ El repositorio Git principal (`origin: Sebar96/MisTurnos`) vive en la raíz `App
 
 ```
 AppAgenda/
-├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.3.3)
+├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.3.4)
 │   ├── index.html                       <- SPA principal (Dashboard, Pacientes, Turnos, Perfil)
 │   ├── admin.html                       <- Panel de control y métricas del administrador
 │   ├── landing.html                     <- Landing page comercial
@@ -53,12 +53,12 @@ AppAgenda/
 
 ## 3. Checkpoint Actual y Registro de Cambios
 
-### Último Checkpoint (2026-12-06)
+### Último Checkpoint (2026-12-13)
 - **Ruta real del proyecto:** `C:\Users\sebal\OneDrive\Desktop\Proyectos y Cursos\AppAgenda` (app en `MisTurnos/`).
 - **Backend Mercado Pago:** `C:\Users\sebal\OneDrive\Desktop\Proyectos y Cursos\MisTurnos-API` (repo `Sebar96/MisTurnos-api`, commit `d568313` desplegado en Vercel `https://mis-turnos-api.vercel.app`).
-- **Versión en producción:** `v2.3.3` (`sw.js` `misturnos-v22`).
-- **Firebase Hosting + Firestore Rules:** https://misturnos-23c46.web.app (actualizado a `v2.3.3`).
-- **GitHub Pages (espejo):** https://sebar96.github.io/MisTurnos/ (actualizado a `v2.3.3`).
+- **Versión en producción:** `v2.3.4` (`sw.js` `misturnos-v23`).
+- **Firebase Hosting + Firestore Rules:** https://misturnos-23c46.web.app (actualizado a `v2.3.4`).
+- **GitHub Pages (espejo):** https://sebar96.github.io/MisTurnos/ (actualizado a `v2.3.4`).
 - **Regla de continuidad:** `AGENTS.md` en la raíz del proyecto.
 - **Qué se terminó en esta sesión:**
   - Blindaje completo de Mercado Pago (backend `MisTurnos-API` + frontend + `firestore.rules`).
@@ -70,6 +70,7 @@ AppAgenda/
   - Ver sección *Tareas Pendientes en Desarrollo* (Notificaciones Push / FCM y sincronización offline con IndexedDB).
 
 ### Tareas Completadas Recientemente:
+- [x] **Avisos de Caída de Servidor, Offline y Mantenimiento Global (v2.3.4 - 2026-12-13):** Detección automática de dispositivo sin internet (`offline/online`), fallo/timeout de servidor con botón Reintentar, y cartel de Aviso Global / Mantenimiento en vivo desde Admin → Controles (`systemConfig/publicNotice`).
 - [x] **Suite Admin Reversible (Hacer/Deshacer) (v2.3.3 - 2026-12-06):** Buscador/filtros, botón Deshacer último cambio, cambio libre entre Cortesía / Prueba (días editables) / Plan activo manual, límite personalizado de pacientes, suspender/reactivar cuentas, respaldo JSON por usuario, reinicio de tutorial y auditoría de acciones/pagos.
 - [x] **Acceso de Cortesía para Amigos en Admin (v2.3.2 - 2026-12-06):** Desde Admin → Usuarios podés activar/desactivar cortesía sin vencimiento y asignar plan (Básico/Profesional/Consultorio), protegido en `firestore.rules`.
 - [x] **Tutorial Guiado Actualizado (v2.3.1 - 2026-12-05):** `tour.js` actualizado explicando duración, solapamientos, vistas Lista/Día/Semana, Preferencias de la Práctica, Instalar App y compatibilidad con Modo Demo.
