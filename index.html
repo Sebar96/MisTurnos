@@ -16,7 +16,7 @@
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Nuestros estilos custom -->
-    <link href="css/styles.css?v=5" rel="stylesheet">
+    <link href="css/styles.css?v=6" rel="stylesheet">
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="img/icon.svg">
     <!-- Manifest para PWA -->
@@ -111,6 +111,24 @@
             </div>
         </div>
     </nav>
+
+    <!-- Banners de estado de conexión, servidor y avisos globales -->
+    <div id="systemStatusStack" class="system-status-stack">
+        <div id="connectionBanner" class="alert rounded-0 border-0 border-bottom mb-0 py-2 px-3 d-none" role="status">
+            <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+                <span id="connectionBannerText"></span>
+                <button type="button" id="connectionRetryBtn" class="btn btn-dark btn-sm py-0 px-2 d-none" onclick="Monitor.retryConnection()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Reintentar
+                </button>
+            </div>
+        </div>
+        <div id="globalNoticeBanner" class="alert rounded-0 border-0 border-bottom mb-0 py-2 px-3 d-none" role="alert">
+            <div class="container-fluid d-flex align-items-center justify-content-between gap-2 small">
+                <span id="globalNoticeText"></span>
+                <button type="button" id="globalNoticeCloseBtn" class="btn-close btn-sm flex-shrink-0" aria-label="Cerrar" onclick="Monitor.dismissGlobalNotice()"></button>
+            </div>
+        </div>
+    </div>
 
     <!-- Banner de Modo Demo (visible solo durante la demo interactiva) -->
     <div id="demoBanner" class="alert alert-warning rounded-0 border-0 border-bottom mb-0 py-2 px-3 d-none" style="margin-top: 56px;">
@@ -855,6 +873,48 @@
 
                 <!-- Tab: Controles -->
                 <div id="adminTab-controls" class="d-none">
+                    <!-- Aviso Global / Modo Mantenimiento -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-transparent d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-megaphone me-2 text-primary"></i>Aviso Global / Modo Mantenimiento</h6>
+                            <span id="adminNoticeStatusBadge" class="badge bg-secondary">Apagado</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-7">
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="adminNoticeActive">
+                                        <label class="form-check-label fw-semibold" for="adminNoticeActive">Mostrar cartel de aviso a todos los usuarios en tiempo real</label>
+                                    </div>
+                                    <input type="text" class="form-control" id="adminNoticeMessage" maxlength="220" placeholder="Ej: Estamos realizando mantenimiento breve. Tus datos están seguros.">
+                                    <div class="d-flex flex-wrap gap-1 mt-2">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="Admin.setNoticePreset('maintenance')">🔧 Mantenimiento</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="Admin.setNoticePreset('server_delay')">⚠️ Demoras servidor</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="Admin.setNoticePreset('mp_delay')">💳 Demoras pagos</button>
+                                    </div>
+                                </div>
+                                <div class="col-md-5 d-flex flex-column justify-content-between gap-2">
+                                    <div>
+                                        <label class="form-label small fw-semibold mb-1">Nivel del aviso</label>
+                                        <select class="form-select form-select-sm" id="adminNoticeLevel">
+                                            <option value="info">Informativo (azul · se puede cerrar)</option>
+                                            <option value="warning" selected>Advertencia / Demoras (amarillo · se puede cerrar)</option>
+                                            <option value="danger">Crítico / Mantenimiento (rojo · fijo en pantalla)</option>
+                                        </select>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-primary btn-sm flex-grow-1" onclick="Admin.saveGlobalNotice()">
+                                            <i class="bi bi-check-circle me-1"></i>Guardar aviso
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="Admin.disableGlobalNotice()">
+                                            Apagar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div>
                             <h5 class="fw-bold mb-1" data-i18n="admin.systemStatus">Estado del Sistema</h5>
@@ -953,7 +1013,7 @@
 
     <!-- Footer -->
     <footer id="appFooter" class="text-center text-muted py-3 border-top d-none" style="border-color: var(--border-color) !important; background-color: var(--bg-body);">
-        <small>© 2026 Sebastián Russo · MisTurnos <span id="appVersion" class="badge bg-primary ms-1">v2.3.3</span> · 
+        <small>© 2026 Sebastián Russo · MisTurnos <span id="appVersion" class="badge bg-primary ms-1">v2.3.4</span> · 
             <a href="terms.html" class="text-decoration-none"><span data-i18n="footer.terms">Términos</span></a> · 
             <a href="privacy.html" class="text-decoration-none"><span data-i18n="footer.privacy">Privacidad</span></a>
         </small>
@@ -1041,14 +1101,14 @@
     <script src="js/i18n.js?v=5"></script>
     <script src="js/tour.js?v=2"></script>
     <script src="js/demo.js?v=2"></script>
-    <script src="js/app.js?v=19"></script>
-    <script src="js/auth.js?v=8"></script>
-    <script src="js/patients.js?v=9"></script>
-    <script src="js/appointments.js?v=9"></script>
+    <script src="js/app.js?v=20"></script>
+    <script src="js/auth.js?v=9"></script>
+    <script src="js/patients.js?v=10"></script>
+    <script src="js/appointments.js?v=10"></script>
     <script src="js/profile.js?v=11"></script>
     <script src="js/messages.js?v=2"></script>
-    <script src="js/monitor.js?v=3"></script>
-    <script src="js/billing.js?v=12"></script>
-    <script src="js/admin.js?v=7"></script>
+    <script src="js/monitor.js?v=4"></script>
+    <script src="js/billing.js?v=13"></script>
+    <script src="js/admin.js?v=8"></script>
 </body>
 </html>

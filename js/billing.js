@@ -325,6 +325,10 @@ const Billing = {
                 })
             });
 
+            if (!response.ok && response.status >= 500) {
+                throw new Error('server_error_checkout_' + response.status);
+            }
+
             const data = await response.json();
 
             if (data.init_point) {
@@ -334,7 +338,8 @@ const Billing = {
             }
         } catch (err) {
             console.error('[Billing] Error creating checkout:', err);
-            App.showToast('Error al conectar con el servidor de pagos', 'danger');
+            if (typeof Monitor !== 'undefined') Monitor.reportServerIssue('billing.selectPlan', err);
+            App.showToast('El servidor de pagos no responde en este momento. Intentá en unos minutos.', 'danger');
         }
     },
 
@@ -355,9 +360,14 @@ const Billing = {
                 body: JSON.stringify({ paymentId: String(paymentId) })
             });
 
+            if (!response.ok && response.status >= 500) {
+                throw new Error('server_error_verify_' + response.status);
+            }
+
             return await response.json();
         } catch (err) {
             console.error('[Billing] Error verifying payment:', err);
+            if (typeof Monitor !== 'undefined') Monitor.reportServerIssue('billing.verifyPayment', err);
             return { verified: false, reason: 'network_error' };
         }
     }

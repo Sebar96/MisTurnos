@@ -1,5 +1,12 @@
 # CHANGELOG — MisTurnos
 
+## v2.3.4 - 2026-12-13 - sw v23
+- feat: Sistema de avisos de conexión, caída de servidor y mantenimiento global (`monitor.js`, `admin.js`, `index.html`, `styles.css`, `firestore.rules`):
+  - **Sin internet (`offline` / `online`):** aviso automático cuando el dispositivo pierde conexión y confirmación automática al recuperarla con refresco de datos (`App.refreshCurrentView`).
+  - **Caída o demora del servidor:** detección automática en Firestore (`patients.js`, `appointments.js` con timeout 6s, `auth.js`) y `MisTurnos-API` (`billing.js`), mostrando banner con botón **Reintentar** (`Monitor.retryConnection`).
+  - **Aviso Global / Modo Mantenimiento en vivo (`systemConfig/publicNotice`):** desde **Admin → Controles** podés publicar o apagar en 1 clic un cartel en tiempo real (`onSnapshot`) para todos los usuarios (incluso en el Login), con 3 niveles (`info`, `warning`, `danger` fijo) y plantillas rápidas.
+- chore: bump a `APP_VERSION 2.3.4`, `sw.js` `misturnos-v23` y assets actualizados en `index.html`.
+
 ## v2.3.3 - 2026-12-06 - sw v22
 - feat: Suite completa de control reversible en Panel Admin (`admin.js`, `index.html`, `billing.js`, `auth.js`, `firestore.rules`):
   - **Buscador y filtros** en Admin → Usuarios (todos, cortesía, prueba activa/vencida, pagos, suspendidos).
