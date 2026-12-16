@@ -1,5 +1,14 @@
 # CHANGELOG — MisTurnos
 
+## v2.3.5 - 2026-12-16 - sw v24
+- feat: Sincronización e importación/exportación de contactos con la agenda del celular / WhatsApp (`js/contacts.js`, `index.html`, `js/patients.js`):
+  - **Android (Chrome/Edge PWA):** integración nativa con **Contact Picker API** (`navigator.contacts.select`) para elegir directo desde la agenda del teléfono solo a los pacientes deseados.
+  - **iPhone, Android y PC (universal):** importador de archivos **`.vcf` (vCard 2.1/3.0/4.0, con soporte QUOTED-PRINTABLE UTF-8)** y **`.csv` (Google Contacts)**.
+  - **Selección segura y control de cuota:** vista previa con buscador, detección automática de duplicados por teléfono (normalizando prefijos/símbolos y limpiando caracteres invisibles de WhatsApp), respeto estricto al límite de pacientes del plan (`Billing.getCurrentPlan`) y compatibilidad con **Modo Demo**.
+  - **Sincronización inversa (`.vcf`):** botón **"Agendar en celu"** en la ficha de cada paciente y descarga masiva de pacientes en `.vcf` para guardarlos en el teléfono y ver sus nombres en WhatsApp.
+  - **Cero impacto para usuarias actuales (Bárbara):** botón opcional **Contactos** en Pacientes (y en el estado vacío).
+- chore: bump a `APP_VERSION 2.3.5`, `sw.js` `misturnos-v24` (incluye `./js/contacts.js`) y scripts actualizados en `index.html`.
+
 ## v2.3.4 - 2026-12-13 - sw v23
 - feat: Sistema de avisos de conexión, caída de servidor y mantenimiento global (`monitor.js`, `admin.js`, `index.html`, `styles.css`, `firestore.rules`):
   - **Sin internet (`offline` / `online`):** aviso automático cuando el dispositivo pierde conexión y confirmación automática al recuperarla con refresco de datos (`App.refreshCurrentView`).

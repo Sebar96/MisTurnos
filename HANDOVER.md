@@ -18,7 +18,7 @@ El repositorio Git principal (`origin: Sebar96/MisTurnos`) vive en la raíz `App
 
 ```
 AppAgenda/
-├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.3.4)
+├── MisTurnos/                           <- CÓDIGO ACTIVO DE PRODUCCIÓN (v2.3.5)
 │   ├── index.html                       <- SPA principal (Dashboard, Pacientes, Turnos, Perfil)
 │   ├── admin.html                       <- Panel de control y métricas del administrador
 │   ├── landing.html                     <- Landing page comercial
@@ -37,6 +37,7 @@ AppAgenda/
 │       ├── auth.js                      <- Gestión de sesión con Firebase Auth
 │       ├── appointments.js              <- Lógica CRUD y filtros de turnos
 │       ├── patients.js                  <- Gestión de pacientes e historial médico
+│       ├── contacts.js                  <- Importación/exportación de contactos (Android Picker + .vcf/.csv)
 │       ├── tour.js                      <- Tutorial guiado interactivo de bienvenida
 │       ├── demo.js                      <- Modo Demo interactivo en memoria (sin registro)
 │       ├── billing.js                   <- Planes y suscripciones Mercado Pago
@@ -53,23 +54,25 @@ AppAgenda/
 
 ## 3. Checkpoint Actual y Registro de Cambios
 
-### Último Checkpoint (2026-12-13)
+### Último Checkpoint (2026-12-16)
 - **Ruta real del proyecto:** `C:\Users\sebal\OneDrive\Desktop\Proyectos y Cursos\AppAgenda` (app en `MisTurnos/`).
 - **Backend Mercado Pago:** `C:\Users\sebal\OneDrive\Desktop\Proyectos y Cursos\MisTurnos-API` (repo `Sebar96/MisTurnos-api`, commit `d568313` desplegado en Vercel `https://mis-turnos-api.vercel.app`).
-- **Versión en producción:** `v2.3.4` (`sw.js` `misturnos-v23`).
-- **Firebase Hosting + Firestore Rules:** https://misturnos-23c46.web.app (actualizado a `v2.3.4`).
-- **GitHub Pages (espejo):** https://sebar96.github.io/MisTurnos/ (actualizado a `v2.3.4`).
+- **Versión en producción:** `v2.3.5` (`sw.js` `misturnos-v24`).
+- **Firebase Hosting + Firestore Rules:** https://misturnos-23c46.web.app (actualizado a `v2.3.5`).
+- **GitHub Pages (espejo):** https://sebar96.github.io/MisTurnos/ (actualizado a `v2.3.5`).
 - **Regla de continuidad:** `AGENTS.md` en la raíz del proyecto.
 - **Qué se terminó en esta sesión:**
-  - Blindaje completo de Mercado Pago (backend `MisTurnos-API` + frontend + `firestore.rules`).
-  - Modo Demo interactivo sin registro (`js/demo.js`, `?demo=1`).
-  - Duración personalizable y horarios de atención por usuario (`profile.js`), duración individual por turno, detección real de solapamientos por rango horario y vistas **Lista / Día / Semana** (`appointments.js`, `styles.css`).
+  - Nuevo módulo `js/contacts.js` para importar pacientes desde contactos del celular/WhatsApp: **Contact Picker API** nativa en Android (Chrome/Edge PWA) + importador universal de archivos **`.vcf` (vCard)** y **`.csv` (Google Contacts)** para iPhone/PC/Android.
+  - Vista previa con buscador, detección de duplicados por teléfono, limpieza de caracteres invisibles de WhatsApp, control del límite de pacientes del plan y soporte para Modo Demo.
+  - Exportación inversa (`.vcf`): botón **"Agendar en celu"** en la ficha de cada paciente y descarga de agenda completa desde el modal de Contactos.
 - **Próximos pasos pendientes:**
+  - Probar la Contact Picker API real en Android vía `https://misturnos-23c46.web.app` y la importación/exportación `.vcf` en iPhone.
   - Validar un checkout real de prueba en Mercado Pago y recopilar feedback de amigos sobre la Demo y la nueva agenda Día/Semana.
   - Siguientes mejoras sugeridas: Nivel 1 (modal de recordatorios de mañana compatible con iOS/Android + dirección/mapa en WhatsApp) y Nivel 2 (Caja básica por turno: arancel/seña/estado de pago y notas de evolución).
   - Ver sección *Tareas Pendientes en Desarrollo* (Notificaciones Push / FCM y sincronización offline con IndexedDB).
 
 ### Tareas Completadas Recientemente:
+- [x] **Sincronización de Contactos Celular / WhatsApp (v2.3.5 - 2026-12-16):** `js/contacts.js` con Contact Picker API nativa para Android, importador universal `.vcf`/`.csv` para iPhone/PC/Android, deduplicación, límite por plan y botón **"Agendar en celu"** (`.vcf`) en la ficha del paciente.
 - [x] **Avisos de Caída de Servidor, Offline y Mantenimiento Global (v2.3.4 - 2026-12-13):** Detección automática de dispositivo sin internet (`offline/online`), fallo/timeout de servidor con botón Reintentar, y cartel de Aviso Global / Mantenimiento en vivo desde Admin → Controles (`systemConfig/publicNotice`).
 - [x] **Suite Admin Reversible (Hacer/Deshacer) (v2.3.3 - 2026-12-06):** Buscador/filtros, botón Deshacer último cambio, cambio libre entre Cortesía / Prueba (días editables) / Plan activo manual, límite personalizado de pacientes, suspender/reactivar cuentas, respaldo JSON por usuario, reinicio de tutorial y auditoría de acciones/pagos.
 - [x] **Acceso de Cortesía para Amigos en Admin (v2.3.2 - 2026-12-06):** Desde Admin → Usuarios podés activar/desactivar cortesía sin vencimiento y asignar plan (Básico/Profesional/Consultorio), protegido en `firestore.rules`.

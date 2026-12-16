@@ -75,9 +75,14 @@ const Patients = {
                 <div class="col-12 text-center text-muted py-5">
                     <i class="bi bi-person-plus fs-1 d-block mb-2"></i>
                     <p class="mb-2">No hay pacientes registrados</p>
-                    <button class="btn btn-primary btn-sm" onclick="Patients.showModal()">
-                        <i class="bi bi-plus-circle me-1"></i>Agregar primer paciente
-                    </button>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <button class="btn btn-primary btn-sm" onclick="Patients.showModal()">
+                            <i class="bi bi-plus-circle me-1"></i>Agregar primer paciente
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="if(typeof Contacts!=='undefined') Contacts.showModal()">
+                            <i class="bi bi-person-lines-fill me-1"></i>Importar contactos
+                        </button>
+                    </div>
                 </div>`;
             return;
         }
@@ -635,11 +640,14 @@ const Patients = {
                     <span class="badge ${statusClass}">${statusText}</span>
                     ${patient.insurance ? `<span class="badge bg-light text-dark ms-1">${App.escapeHtml(patient.insurance)}</span>` : ''}
                 </div>
-                <div class="d-flex gap-2">
-                    <button class="btn btn-primary btn-sm" onclick="Appointments.showModal(null, '${patient.id}')">
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-primary btn-sm" onclick="Appointments.showModal(null, '${App.escapeAttr(patient.id)}')">
                         <i class="bi bi-calendar-plus me-1"></i>Nuevo Turno
                     </button>
-                    <button class="btn btn-outline-secondary btn-sm" onclick="Patients.showModal('${patient.id}')">
+                    <button class="btn btn-outline-success btn-sm" onclick="if(typeof Contacts!=='undefined') Contacts.exportPatientVCard('${App.escapeAttr(patient.id)}')" title="Guardar en la agenda del celular / WhatsApp">
+                        <i class="bi bi-person-vcard me-1"></i>Agendar en celu
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="Patients.showModal('${App.escapeAttr(patient.id)}')">
                         <i class="bi bi-pencil me-1"></i>Editar
                     </button>
                 </div>
