@@ -3,8 +3,8 @@
  * Estrategia: Cache First para archivos estáticos, Network First para datos
  */
 
-const CACHE_NAME = 'misturnos-v23';
-const CACHE_STATIC = 'misturnos-static-v23';
+const CACHE_NAME = 'misturnos-v24';
+const CACHE_STATIC = 'misturnos-static-v24';
 const CACHE_FONTS = 'misturnos-fonts-v1';
 
 const STATIC_ASSETS = [
@@ -16,6 +16,7 @@ const STATIC_ASSETS = [
     './js/demo.js',
     './js/auth.js',
     './js/patients.js',
+    './js/contacts.js',
     './js/appointments.js',
     './js/profile.js',
     './js/messages.js',
